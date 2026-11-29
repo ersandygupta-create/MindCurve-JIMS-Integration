@@ -67,7 +67,6 @@ page 50199 "E3 Stock Consumption API"
         StockHeader: Record "E3 Stock Consumption Header";
     begin
         StockHeader.SetRange("Document No.", Rec."Document No.");
-        StockHeader.SetRange("Entry Type", Rec."Entry Type");
         if StockHeader.Count >= 1 then
             error('Duplicate Entry');
     end;
