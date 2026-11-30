@@ -449,7 +449,10 @@ codeunit 50047 "E3 Post Stock Consumption"
     local procedure ProcessPendingStockConsumption()
     var
         StockConsumptionHeader: Record "E3 Stock Consumption Header";
+        EarlierPendingConsumption: Record "E3 Stock Consumption Header";
         IntegrationSetup: Record "E3 HIS Integartion Setup";
+        ProcessingDate: Date;
+        DateStarted: Boolean;
     begin
         if not IntegrationSetup.Get() then
             Error('E3 HIS Integration Setup record not found.');
@@ -462,11 +465,24 @@ codeunit 50047 "E3 Post Stock Consumption"
 
         if StockConsumptionHeader.FindSet() then
             repeat
+                if not DateStarted or (ProcessingDate <> StockConsumptionHeader."Entry Date") then begin
+                    ProcessingDate := StockConsumptionHeader."Entry Date";
+                    DateStarted := true;
+
+                    if IntegrationSetup."Auto Post Stockconsumption" then begin
+                        EarlierPendingConsumption.SetRange("Is Created", false);
+                        EarlierPendingConsumption.SetFilter("Entry Date", '<%1', ProcessingDate);
+                        if not EarlierPendingConsumption.IsEmpty() then
+                            exit;
+                    end;
+                end;
+
                 ProcessStockConsumptionWithErrorHandling(
                     StockConsumptionHeader,
                     IntegrationSetup."Auto Post Stockconsumption");
             until StockConsumptionHeader.Next() = 0;
     end;
+
 
     local procedure ProcessStockConsumptionWithErrorHandling(
         var StockConsumptionHeader: Record "E3 Stock Consumption Header";

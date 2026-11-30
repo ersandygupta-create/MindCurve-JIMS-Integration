@@ -606,6 +606,14 @@ pageextension 50064 "Item Ext" extends "Item Card"
 
     actions
     {
+        modify(SendApprovalRequest)
+        {
+            trigger OnAfterAction()
+            begin
+                Rec.Get(Rec."No.");
+                CurrPage.Update(false);
+            end;
+        }
         addlast(Processing)
         {
             group("ItemSend")

@@ -18,7 +18,10 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
     procedure ProcessPendingSalesInvoices()
     var
         PharmacySaleHeader: Record "E3 Pharmacy Sale Header";
+        EarlierPendingSale: Record "E3 Pharmacy Sale Header";
         IntegrationSetup: Record "E3 HIS Integartion Setup";
+        ProcessingDate: Date;
+        DateStarted: Boolean;
     begin
         // Get Integration Setup.
         if not IntegrationSetup.FindFirst() then
@@ -36,6 +39,16 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
 
         if PharmacySaleHeader.FindSet() then
             repeat
+                if not DateStarted or (ProcessingDate <> PharmacySaleHeader."Bill Date") then begin
+                    ProcessingDate := PharmacySaleHeader."Bill Date";
+                    DateStarted := true;
+
+                    EarlierPendingSale.SetRange("Is Created", false);
+                    EarlierPendingSale.SetFilter("Bill Date", '<%1', ProcessingDate);
+                    if not EarlierPendingSale.IsEmpty() then
+                        exit;
+                end;
+
                 if PharmacySaleHeader."Document Number" <> '' then
                     ProcessPharmacySaleDocument(
                         PharmacySaleHeader."Entry Type",
@@ -43,6 +56,8 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
                         PharmacySaleHeader."Document Number");
             until PharmacySaleHeader.Next() = 0;
     end;
+
+
 
     local procedure ProcessPharmacySaleDocument(
         EntryType: Option;

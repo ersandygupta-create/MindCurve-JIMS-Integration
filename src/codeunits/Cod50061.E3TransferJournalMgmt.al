@@ -407,7 +407,10 @@ codeunit 50061 "E3 Transfer Journal Mgmt."
     local procedure ProcessPendingTransferJournals()
     var
         TransferHeader: Record "E3 Transfer Header";
+        EarlierPendingTransfer: Record "E3 Transfer Header";
         IntegrationSetup: Record "E3 HIS Integartion Setup";
+        ProcessingDate: Date;
+        DateStarted: Boolean;
     begin
         if not IntegrationSetup.Get() then
             exit;
@@ -420,6 +423,18 @@ codeunit 50061 "E3 Transfer Journal Mgmt."
 
         if TransferHeader.FindSet() then
             repeat
+                if not DateStarted or (ProcessingDate <> TransferHeader."v_Date") then begin
+                    ProcessingDate := TransferHeader."v_Date";
+                    DateStarted := true;
+
+                    if IntegrationSetup."Auto Transfer Journal Enabled" then begin
+                        EarlierPendingTransfer.SetRange("Is Created", false);
+                        EarlierPendingTransfer.SetFilter("v_Date", '<%1', ProcessingDate);
+                        if not EarlierPendingTransfer.IsEmpty() then
+                            exit;
+                    end;
+                end;
+
                 ProcessTransferHeaderWithErrorHandling(
                     TransferHeader,
                     IntegrationSetup."Auto Transfer Journal Enabled");
@@ -455,6 +470,7 @@ codeunit 50061 "E3 Transfer Journal Mgmt."
 
         Commit();
     end;
+
 
     local procedure ValidateTransferDocument(TransferHeader: Record "E3 Transfer Header"): Integer
     var

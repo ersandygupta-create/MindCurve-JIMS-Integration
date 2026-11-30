@@ -79,7 +79,7 @@ page 50198 "E3 Stock Consumption Line"
                 field("Item Type"; Rec."Item Type")
                 {
                     ApplicationArea = All;
-                    Editable = false;
+                    Editable = true;
                     ToolTip = 'Specifies the item type.';
                 }
                 field("Expiry Date"; Rec."Expiry Date")

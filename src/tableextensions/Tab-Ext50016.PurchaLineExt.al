@@ -299,10 +299,13 @@ tableextension 50016 "E3 HIS Purcha Line" extends "Purchase Line"
     }
     trigger OnBeforeDelete()
     begin
-        if rec."Indent Line Remarks" <> '' then
-            Error('Indent Purchase line can not be deleted.');
-        if rec."Purch Rcpt No." <> '' then
-            Error('Line created through receipt line can not be deleted.');
+        if Rec."Document Type" = Rec."Document Type"::Order then begin
+            if Rec."Indent Line Remarks" <> '' then
+                Error('Indent Purchase line can not be deleted.');
+
+            if Rec."Purch Rcpt No." <> '' then
+                Error('Line created through receipt line can not be deleted.');
+        end;
     end;
 
     local procedure CheckMakeCode(var PurchaseHeader: Record "Purchase Header"; ItemMakeCode: code[20])
