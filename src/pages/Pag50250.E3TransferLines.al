@@ -29,7 +29,7 @@ page 50250 "E3 Transfer Lines"
                 field(Quantity; Rec.Quantity)
                 {
                     ApplicationArea = All;
-                    Editable = false;
+                    Editable = true;
                     ToolTip = 'Specifies the transfer quantity.';
                 }
                 field("Batch No."; Rec."Batch No.")
@@ -112,7 +112,7 @@ page 50250 "E3 Transfer Lines"
                 field("Item Type"; Rec."Item Type")
                 {
                     ApplicationArea = All;
-                    Editable = false;
+                    Editable = true;
                     ToolTip = 'Specifies the item type.';
                 }
                 field("D365 Unit Code"; Rec."D365 Unit Code")

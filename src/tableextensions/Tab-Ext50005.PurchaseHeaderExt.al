@@ -416,17 +416,29 @@ tableextension 50005 "E3 HIS Purchase Header" extends "Purchase Header"
     var
         UserSetup: Record "User Setup";
     begin
-        if UserSetup.Get(UserId) then begin
-            if not UserSetup."PO Delete" then
-                Error(
-                    'You do not have permission to delete Purchase Order %1.',
-                    "No.");
-        end else
-            Error(
-                'User Setup is not defined for user %1.',
-                UserId);
-        CheckIndentPO(Rec);
-        CheckPurchLine(Rec);
+        case Rec."Document Type" of
+            Rec."Document Type"::Invoice:
+                begin
+                    if (Rec."Submit Doc No." <> '') and Rec."Submit to Finance" then
+                        Error(
+                            'Purchase invoice %1 is submitted to Finance and cannot be deleted.',
+                            Rec."No.");
+                end;
+
+            Rec."Document Type"::Order:
+                begin
+                    if not UserSetup.Get(UserId) then
+                        Error('User Setup is not defined for user %1.', UserId);
+
+                    if not UserSetup."PO Delete" then
+                        Error(
+                            'You do not have permission to delete Purchase Order %1.',
+                            Rec."No.");
+
+                    CheckIndentPO(Rec);
+                    CheckPurchLine(Rec);
+                end;
+        end;
     end;
 
     local procedure ValidateDocumentDate()

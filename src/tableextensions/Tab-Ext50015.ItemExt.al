@@ -892,6 +892,7 @@ tableextension 50015 "E3 HIS Item" extends Item
     trigger OnBeforeModify()
     var
         UserSetup: Record "User Setup";
+        StoredItem: Record Item;
     begin
         if not UserSetup.Get(UserId()) then
             Error('User Setup is not configured for user %1.', UserId());
@@ -900,8 +901,13 @@ tableextension 50015 "E3 HIS Item" extends Item
             UpdatePreparedBy();
             exit;
         end;
+
         if UserSetup."Item Insert" and
-           (Rec.Status = Rec.Status::Created)
+           ((Rec.Status = Rec.Status::Created) or
+            (((Rec.Status = Rec.Status::"Pending Approval") or
+              (Rec.Status = Rec.Status::Approved)) and
+             StoredItem.Get(Rec."No.") and
+             (StoredItem.Status = StoredItem.Status::Created)))
         then begin
             UpdatePreparedBy();
             exit;
