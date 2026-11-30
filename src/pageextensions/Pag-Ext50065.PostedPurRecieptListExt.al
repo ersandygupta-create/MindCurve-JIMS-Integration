@@ -1,5 +1,6 @@
 pageextension 50065 "Posted Pur Receipt List Ext" extends "Posted Purchase Receipts"
 {
+
     layout
     {
         addafter("Location Code")
@@ -81,6 +82,23 @@ pageextension 50065 "Posted Pur Receipt List Ext" extends "Posted Purchase Recei
                     GRNInvoiceMgmt: Codeunit "E3 Invoice Cleanup Management";
                 begin
                     GRNInvoiceMgmt.DeleteAllPurchaseInvoicesForcefully();
+                end;
+            }
+            action(ResetLineStatus)
+            {
+                ApplicationArea = all;
+                Caption = 'Reset Line Status.';
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Reset Line';
+                Image = ResetStatus;
+                trigger OnAction()
+                var
+                    PurchRecpLine: Record "Purch. Rcpt. Line";
+                    InvoiceCleanup: Codeunit "E3 Invoice Cleanup Management";
+
+                begin
+                    InvoiceCleanup.ResetPurchaseInvCreated(Rec."No.");
                 end;
             }
         }

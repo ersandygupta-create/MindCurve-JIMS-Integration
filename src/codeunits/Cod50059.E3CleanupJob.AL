@@ -4,7 +4,18 @@ codeunit 50059 "E3 Invoice Cleanup Management"
                   tabledata "Purch. Rcpt. Line" = m,
                   tabledata "Purchase Header" = d,
                   tabledata "Purchase Line" = d;
-
+    procedure ResetPurchaseInvCreated(DocumentNo: Code[20])
+    var
+        PurchRecpLine: Record "Purch. Rcpt. Line";
+    begin
+        PurchRecpLine.Reset();
+        PurchRecpLine.SetRange("Document No.", DocumentNo);
+        if PurchRecpLine.FindSet() then
+            repeat
+                PurchRecpLine."Purchase Inv Created" := false;
+                PurchRecpLine.Modify(false);
+            until PurchRecpLine.Next() = 0;
+    end;
     /// <summary>
     /// Reverts custom flags on Purchase Receipts/Receipt Lines linked to specified Purchase Invoice 
     /// and forcefully deletes the Purchase Invoice header and lines.
