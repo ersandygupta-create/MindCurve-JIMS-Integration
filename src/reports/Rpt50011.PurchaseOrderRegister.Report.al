@@ -345,6 +345,7 @@ report 50011 "Purchase Order Register"
         ExcelBuf.AddColumn('Cancelled PO Line', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Cancel Line
         ExcelBuf.AddColumn('Cancelled PO Line Qty', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Cancel Qty
         ExcelBuf.AddColumn('Cancelled Reason', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Cancel Reason
+        ExcelBuf.AddColumn('Cancelled DateTime', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Cancel Reason
 
     end;
 
@@ -497,6 +498,10 @@ report 50011 "Purchase Order Register"
         ExcelBuf.AddColumn("Purchase Line"."Cancelled Line", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Line
         ExcelBuf.AddColumn("Purchase Line"."Cancelled Line Qty", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Qty
         ExcelBuf.AddColumn("Purchase Line"."Cancel Reason", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Line
+        if "Purchase Line"."Cancelled Line Qty" <> 0 then
+            ExcelBuf.AddColumn("Purchase Line".SystemModifiedAt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text)//System Modified Date Time
+        else
+            ExcelBuf.AddColumn('', false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);
 
     end;
 

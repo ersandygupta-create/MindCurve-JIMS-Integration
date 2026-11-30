@@ -4,6 +4,14 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
     layout
 
     {
+        modify("Buy-from Vendor No.")
+        {
+            Editable = Rec."Buy-from Vendor No." = '';
+        }
+        modify("Buy-from Vendor Name")
+        {
+            Editable = Rec."Buy-from Vendor Name" = '';
+        }
         addlast(General)
         {
 

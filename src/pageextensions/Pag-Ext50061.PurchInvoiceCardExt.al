@@ -3,6 +3,14 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
     layout
 
     {
+        modify("Buy-from Vendor No.")
+        {
+            Editable = Rec."Buy-from Vendor No." = '';
+        }
+        modify("Buy-from Vendor Name")
+        {
+            Editable = Rec."Buy-from Vendor Name" = '';
+        }
         addlast(General)
         {
             field("Store Name"; Rec."Store Name")
