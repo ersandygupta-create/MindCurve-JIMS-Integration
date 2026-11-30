@@ -89,6 +89,17 @@ page 50255 "E3 Posted Org. Receipt List"
                     ApplicationArea = All;
                     ToolTip = 'Specifies the instrument date.';
                 }
+                field("Shortcut Dimension 1 Code"; Rec."Shortcut Dimension 1 Code")
+                {
+                    Caption = 'BU Code';
+                    ToolTip = 'BU Code';
+                    ApplicationArea = All;
+                }
+                field(IsCreated; Rec.IsCreated)
+                {
+                    ToolTip = 'Is Created';
+                    ApplicationArea = All;
+                }
             }
         }
     }

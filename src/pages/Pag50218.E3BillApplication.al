@@ -256,7 +256,8 @@ page 50218 "E3 Bill Application List"
                             CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
                                 BillAppJV."Document No.", GenJnlLine."Account Type"::"G/L Account", OrgReceipt."Account No.",
                                 BillAppJV."Payment Received", 0, BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
-                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.");
+                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.",
+                                BillAppJV."E3 Encounter No.");
 
 
                         // --- LINE 2: Disallowed Reg. Wise (Dr) ---
@@ -264,7 +265,7 @@ page 50218 "E3 Bill Application List"
                             CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
                                 BillAppJV."Document No.", GenJnlLine."Account Type"::"G/L Account", MappingSetup."Disallowed Reg. Wise Account",
                                 BillAppJV."Disallowed Reg. Wise", 0, BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
-                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.");
+                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.", BillAppJV."E3 Encounter No.");
 
 
                         // --- LINE 3: Disallowed Billable (Dr) ---
@@ -272,7 +273,7 @@ page 50218 "E3 Bill Application List"
                             CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
                                 BillAppJV."Document No.", GenJnlLine."Account Type"::"G/L Account", MappingSetup."Disallowed Billable Account",
                                 BillAppJV."Disallowed Billable", 0, BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
-                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.");
+                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.", BillAppJV."E3 Encounter No.");
 
 
                         // --- LINE 4: Disallowed Security (Dr) ---
@@ -280,7 +281,7 @@ page 50218 "E3 Bill Application List"
                             CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
                                 BillAppJV."Document No.", GenJnlLine."Account Type"::"G/L Account", MappingSetup."Disallowed Security Account",
                                 BillAppJV."Disallowed Security", 0, BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
-                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.");
+                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.", BillAppJV."E3 Encounter No.");
 
 
                         // --- LINE 5: TDS Amount (Dr) ---
@@ -288,13 +289,13 @@ page 50218 "E3 Bill Application List"
                             CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
                                 BillAppJV."Document No.", GenJnlLine."Account Type"::"G/L Account", MappingSetup."TDS Account No.",
                                 BillAppJV."TDS Amount", 0, BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
-                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.");
+                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.", BillAppJV."E3 Encounter No.");
 
                         if BillAppJV."Excess Billable" <> 0 then
                             CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
                                 BillAppJV."Document No.", GenJnlLine."Account Type"::"G/L Account", MappingSetup."Excess Billable Account",
                                 0, BillAppJV."Excess Billable", BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
-                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.");
+                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.", BillAppJV."E3 Encounter No.");
 
 
                         // --- LINE 6: Customer CU00008 (Cr) ---
@@ -309,7 +310,7 @@ page 50218 "E3 Bill Application List"
                             CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
                                 BillAppJV."Document No.", GenJnlLine."Account Type"::Customer, BillAppJV."Customer Code",
                                 0, TotalDebit, BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
-                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.");
+                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.", BillAppJV."E3 Encounter No.");
 
                         BillAppJV."JV Created" := true;
                         BillAppJV.Modify(false);
@@ -425,7 +426,8 @@ page 50218 "E3 Bill Application List"
                      PatientName: text[100];
                      UHID: Code[50];
                      UTNo: Code[50];
-                     ReceiptNo: Code[50])
+                     ReceiptNo: Code[50];
+                     EncounterNo: Code[50])
     var
         GenJnlLine: Record "Gen. Journal Line";
     begin
@@ -444,6 +446,7 @@ page 50218 "E3 Bill Application List"
         GenJnlLine."E3 UTR No." := UTNo;
         GenJnlLine."E3 UHID" := UHID;
         GenJnlLine."External Document No." := DescriptionText;
+        GenJnlLine."E3 HIS Document Type" := 'Settlement';
         GenJnlLine.Validate("Location Code", BU);
         GenJnlLine.Validate("Shortcut Dimension 1 Code", BU);
         GenJnlLine.Description := CopyStr(DescriptionText, 1, MaxStrLen(GenJnlLine.Description));

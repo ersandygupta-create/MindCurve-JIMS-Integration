@@ -167,6 +167,7 @@ table 50085 "E3 Bill Application"
             FieldClass = FlowField;
             CalcFormula = lookup("E3 HIS Revenue Header".Amount where("Document No." = field("Bill No")));
         }
+
     }
     keys
     {
@@ -176,6 +177,12 @@ table 50085 "E3 Bill Application"
             Clustered = true;
         }
     }
+    trigger OnDelete()
+    begin
+        if rec."JV Created" = True then
+            Error('Line can not be deleted because of JV created for this line.');
+    end;
+
     local procedure ValidatePaymentReceived()
     var
         AllocationReceipt: Record "E3 Allocation Receipt";

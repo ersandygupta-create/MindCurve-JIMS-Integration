@@ -10,6 +10,7 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
                 ApplicationArea = All;
                 ToolTip = 'Specifies the value of the Store Name field';
             }
+
             field("Purchase Narration"; Rec."Purchase Narration")
             {
                 ApplicationArea = All;

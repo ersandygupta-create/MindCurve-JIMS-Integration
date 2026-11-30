@@ -1,4 +1,4 @@
-table 50106 "E3 Med PRD Refund"
+table 50106 "E3 Med PRF Refund"
 {
     Caption = 'E3 Med PRD Refund';
     DataClassification = CustomerContent;
@@ -70,6 +70,25 @@ table 50106 "E3 Med PRD Refund"
             Caption = 'IFSC Code';
             DataClassification = CustomerContent;
         }
+        field(11; "Encounter No."; Code[50])
+        {
+            DataClassification = CustomerContent;
+            Caption = 'Encounter No.';
+        }
+        field(12; "Shortcut Dimension 1 Code"; Code[20])
+        {
+            CaptionClass = '1,1,1';
+            Caption = 'Shortcut Dimension 1 Code';
+            TableRelation = "Dimension Value".Code WHERE("Global Dimension No." = CONST(1));
+            ValidateTableRelation = false;
+            DataClassification = CustomerContent;
+        }
+        field(13; "Refund Created"; Boolean)
+        {
+            DataClassification = CustomerContent;
+            Caption = 'Refund Created';
+        }
+
     }
 
     keys
