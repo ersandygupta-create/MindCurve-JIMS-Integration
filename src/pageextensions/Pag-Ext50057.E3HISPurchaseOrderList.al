@@ -72,6 +72,29 @@ pageextension 50057 "E3 HIS Purchase Order List" extends "Purchase Order List"
     {
         addlast(Processing)
         {
+            action(PrintPurchaseOrderRegister)
+            {
+                ApplicationArea = All;
+                Caption = 'Print Purchase Order Register';
+                Image = Print;
+                ToolTip = 'Opens the purchase order register for the current purchase order.';
+
+                trigger OnAction()
+                var
+                    PurchaseLine: Record "Purchase Line";
+                    PurchaseOrderRegister: Report "Purchase Order Register";
+                begin
+                    Rec.TestField("No.");
+                    Rec.TestField("Order Date");
+
+                    PurchaseLine.SetRange("Document Type", Rec."Document Type");
+                    PurchaseLine.SetRange("Document No.", Rec."No.");
+
+                    PurchaseOrderRegister.SetTableView(PurchaseLine);
+                    PurchaseOrderRegister.SetOrderDate(Rec."Order Date");
+                    PurchaseOrderRegister.RunModal();
+                end;
+            }
             action("View Approval Entries")
             {
                 ApplicationArea = All;

@@ -262,6 +262,12 @@ report 50011 "Purchase Order Register"
         GLAccountNo: Text;
         Users: Record User;
 
+    procedure SetOrderDate(OrderDate: Date)
+    begin
+        StartDate := OrderDate;
+        EndDate := OrderDate;
+    end;
+
     procedure MakeExcelInfo()
     begin
         /*
@@ -410,14 +416,15 @@ report 50011 "Purchase Order Register"
         if "Purchase Line"."Cancelled Line" then
             ExcelBuf.AddColumn(0, false, '', false, false, false, '', ExcelBuf."Cell Type"::Number)
         else
-            ExcelBuf.AddColumn("Purchase Line"."Outstanding Quantity", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);
+            if "Purchase Line"."Short Closed" then
+                ExcelBuf.AddColumn("Purchase Line"."Outstanding Quantity" - "Purchase Line"."Short Close Qty", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number)
+            else
+                ExcelBuf.AddColumn("Purchase Line"."Outstanding Quantity", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);
         ExcelBuf.AddColumn("Purchase Line"."Qty. Rcd. Not Invoiced (Base)", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);//company
         ExcelBuf.AddColumn("Purchase Line"."GST Group Code", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//company
         ExcelBuf.AddColumn("Purchase Line"."Direct Unit Cost", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);//company
         ExcelBuf.AddColumn("Purchase Line".MRP, false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);//company
         ExcelBuf.AddColumn("Purchase Line"."Line Discount %", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);//company
-
-
 
         CGSTAmount := 0;
         SGSTAmount := 0;
@@ -494,9 +501,15 @@ report 50011 "Purchase Order Register"
         ExcelBuf.AddColumn(PurchaseHeader."E3 Delivery Terms", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Delivery terms
         ExcelBuf.AddColumn("Purchase Line"."Short Closed", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
         ExcelBuf.AddColumn("Purchase Line"."Short Close Reason", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
-        ExcelBuf.AddColumn("Purchase Line"."Short Close Qty", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
+        if "Purchase Line"."Short Closed" then
+            ExcelBuf.AddColumn(0, false, '', false, false, false, '', ExcelBuf."Cell Type"::Number)
+        else
+            ExcelBuf.AddColumn("Purchase Line"."Short Close Qty", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
         ExcelBuf.AddColumn("Purchase Line"."Cancelled Line", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Line
-        ExcelBuf.AddColumn("Purchase Line"."Cancelled Line Qty", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Qty
+        if "purchase Line"."Cancelled Line" then
+            ExcelBuf.AddColumn(0, false, '', false, false, false, '', ExcelBuf."Cell Type"::Number)
+        else
+            ExcelBuf.AddColumn("Purchase Line"."Cancelled Line Qty", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Qty
         ExcelBuf.AddColumn("Purchase Line"."Cancel Reason", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Line
         if "Purchase Line"."Cancelled Line Qty" <> 0 then
             ExcelBuf.AddColumn("Purchase Line".SystemModifiedAt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text)//System Modified Date Time

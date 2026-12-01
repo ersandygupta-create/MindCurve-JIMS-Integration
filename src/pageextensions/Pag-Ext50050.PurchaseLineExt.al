@@ -344,7 +344,9 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                     CancelPOLines.TransferFields(PurchaseLine);
                     CancelPOLines.Insert();
 
-                    PurchaseLine.Validate(Quantity, 0);
+                    //PurchaseLine.Validate(Quantity, 0);//ak
+                    PurchaseLine."Outstanding Quantity" := 0;
+                    PurchaseLine."Outstanding Qty. (Base)" := 0;
                     PurchaseLine."Qty. to Receive" := 0;
                     PurchaseLine."Qty. to Receive (Base)" := 0;
                     PurchaseLine."Qty. to Invoice" := 0;
