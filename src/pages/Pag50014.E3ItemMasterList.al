@@ -121,6 +121,8 @@ page 50014 "E3 Item Master List"
                     NewItemDesc: Text;
                 begin
                     CurrPage.SetSelectionFilter(HisMasterStaging);
+                    if Rec."Item Type 1 Code" = '' then
+                        Error('Item Type 1 Code must not be blank. Please enter Item Type 1 Code before proceeding.');
 
                     if HisMasterStaging.FindSet() then
                         repeat

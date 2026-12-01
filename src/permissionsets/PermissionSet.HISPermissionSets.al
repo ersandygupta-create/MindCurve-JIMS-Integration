@@ -378,6 +378,8 @@ permissionset 50000 "E3 HIS Permission"
 
         table "E3 Asset Item Sub Group" = X,
         tabledata "E3 Asset Item Sub Group" = RIMD,
-        page "E3 Asset Item Sub Group" = X;
+        page "E3 Asset Item Sub Group" = X,
+        codeunit "E3 Post Stock Consumption" = X,
+    codeunit "E3 Stock Consumption Document" = X;
 
 }

@@ -154,15 +154,27 @@ tableextension 50000 "E3 HIS Vendor Ext" extends Vendor
     trigger OnBeforeModify()
     var
         UserSetup: Record "User Setup";
+        StoredVendor: Record Vendor;
     begin
         if not UserSetup.Get(UserId()) then
             Error('User Setup is not configured for user %1.', UserId());
 
-        if not (UserSetup."Vendor Insert" or UserSetup."Vendor Modify") then
-            Error(
-                'You do not have permission to modify Vendor %1. ' +
-                'Please contact your administrator.',
-                Rec."No.");
+        if UserSetup."Vendor Modify" then
+            exit;
+
+        if UserSetup."Vendor Insert" and
+           ((Rec.Status = Rec.Status::Created) or
+            (((Rec.Status = Rec.Status::"Pending Approval") or
+              (Rec.Status = Rec.Status::Approved)) and
+             StoredVendor.Get(Rec."No.") and
+             (StoredVendor.Status = StoredVendor.Status::Created)))
+        then
+            exit;
+
+        Error(
+            'You do not have permission to modify Vendor %1. ' +
+            'Please contact your administrator.',
+            Rec."No.");
     end;
 
     trigger OnBeforeDelete()
