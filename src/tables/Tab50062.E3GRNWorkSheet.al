@@ -709,12 +709,13 @@ table 50062 "E3 GRN Work Sheet"
         PurchLine.Reset();
         PurchLine.SetRange("Document Type", PurchLine."Document Type"::Order);
         PurchLine.SetRange("Document No.", PONo);
+        PurchLine.SetRange("Cancelled Line", false);
 
         if PurchLine.FindSet() then
             repeat
                 if Get(PurchLine."Document No.", PurchLine."Line No.") then
                     continue;
-                if purchline."Quantity" = purchline."Quantity Received" then
+                if purchline."Quantity" = purchline."Quantity Received" + PurchLine."Short Close Qty" then
                     continue;
 
                 GrnWorksheet.Reset();
@@ -1380,6 +1381,7 @@ table 50062 "E3 GRN Work Sheet"
         //     "PO No.",
         //     "Line No.");
     end;
+
     /// <summary>
     /// Processes and creates Item Tracking (Reservation Entries) and Lot No. Information
     /// for the current Purchase Line using all assigned lots in this table.
@@ -1396,6 +1398,7 @@ table 50062 "E3 GRN Work Sheet"
         QtyToHandle: Decimal;
         QtyToHandleBase: Decimal;
         TotalLotQty: Decimal;
+        TotalLotQtyBase: Decimal;
     begin
         TestField("PO No.");
         TestField("Orig. Line No.");
@@ -1416,7 +1419,7 @@ table 50062 "E3 GRN Work Sheet"
         if Item."Item Tracking Code" = '' then
             Error('Item %1 does not have an Item Tracking Code assigned.', Item."No.");
 
-        // 2. Fetch all Lot entries for this PO No. and Line No. from this table
+        // 2. Fetch all Lot entries for this PO No. and Line No.
         LotLines.Reset();
         LotLines.SetRange("PO No.", Rec."PO No.");
         LotLines.SetRange("Orig. Line No.", Rec."Orig. Line No.");
@@ -1424,35 +1427,9 @@ table 50062 "E3 GRN Work Sheet"
         if LotLines.IsEmpty() then
             Error('No lot records found for PO %1, Line %2.', Rec."PO No.", Rec."Orig. Line No.");
 
-        // Calculate total quantity across all lots for this PO line
-        LotLines.CalcSums("Receipt Qty");
-        TotalLotQty := LotLines."Receipt Qty";
-
-        //if TotalLotQty <= 0 then
-        //  Error('Total Receipt Qty must be greater than zero for Item %1.', Item."No.");
-
-        //if TotalLotQty > PurchLine."Qty. to Receive" then
-        //  Error('Total Lot Qty (%1) cannot exceed Purchase Line Qty. to Receive (%2).', TotalLotQty, PurchLine."Qty. to Receive");
-
-        // 3. Update Purchase Line Qty. to Receive to match the total lot quantity
-        // if (PurchLine."Qty. to Receive" = PurchLine.Quantity) then
-        //     PurchLine."Qty. to Receive" := "Receipt Qty"
-        // else
-        //     PurchLine."Qty. to Receive" := PurchLine."Qty. to Receive" + "Receipt Qty";
-        PurchLine.Validate("Qty. to Receive");
-        PurchLine.Modify(true);
-
-        // 4. Delete existing reservation entries for this purchase line to prevent duplicates
-        ReservationEntry.Reset();
-        ReservationEntry.SetRange("Source Type", Database::"Purchase Line");
-        ReservationEntry.SetRange("Source Subtype", PurchLine."Document Type");
-        ReservationEntry.SetRange("Source ID", PurchLine."Document No.");
-        ReservationEntry.SetRange("Source Ref. No.", PurchLine."Line No.");
-        //  if not ReservationEntry.IsEmpty() then
-        //    ReservationEntry.DeleteAll(true);
-
-        // 5. Loop through each Lot line and create Reservation Entry & Lot No. Information
-        LotLines.SetRange("Supplier Batch No.", "Supplier Batch No.");
+        // Validate each lot line and calculate total item tracking quantity
+        TotalLotQty := 0;
+        TotalLotQtyBase := 0;
         if LotLines.FindSet() then
             repeat
                 LotLines.TestField("Supplier Batch No.");
@@ -1460,6 +1437,47 @@ table 50062 "E3 GRN Work Sheet"
                 if LotLines."Receipt Qty" <= 0 then
                     Error('Receipt Qty must be greater than zero for Lot %1.', LotLines."Supplier Batch No.");
 
+                if LotLines."Receipt Qty" > PurchLine."Outstanding Quantity" then
+                    Error(
+                        'Item tracking Qty (%1) for Lot %2 cannot exceed Purchase Line Outstanding Qty (%3) on PO %4, Line %5.',
+                        LotLines."Receipt Qty",
+                        LotLines."Supplier Batch No.",
+                        PurchLine."Outstanding Quantity",
+                        PurchLine."Document No.",
+                        PurchLine."Line No."
+                    );
+
+                TotalLotQty += LotLines."Receipt Qty";
+                TotalLotQtyBase += Round(LotLines."Receipt Qty" * PurchLine."Qty. per Unit of Measure", 0.00001);
+            until LotLines.Next() = 0;
+
+        // Validate total item tracking quantity across all lots against Purchase Line Outstanding Quantity
+        if TotalLotQty > PurchLine."Outstanding Quantity" then
+            Error(
+                'Total Item Tracking Qty (%1) cannot exceed Purchase Line Outstanding Qty (%2) for Item %3 on PO %4, Line %5.',
+                TotalLotQty,
+                PurchLine."Outstanding Quantity",
+                PurchLine."No.",
+                PurchLine."Document No.",
+                PurchLine."Line No."
+            );
+
+        // 3. Update Purchase Line Qty. to Receive to match total lot quantity (if desired)
+        PurchLine.Validate("Qty. to Receive", TotalLotQty);
+        PurchLine.Modify(true);
+
+        // 4. Clean up existing reservation entries for this purchase line if recreating
+        ReservationEntry.Reset();
+        ReservationEntry.SetRange("Source Type", Database::"Purchase Line");
+        ReservationEntry.SetRange("Source Subtype", PurchLine."Document Type");
+        ReservationEntry.SetRange("Source ID", PurchLine."Document No.");
+        ReservationEntry.SetRange("Source Ref. No.", PurchLine."Line No.");
+        if not ReservationEntry.IsEmpty() then
+            ReservationEntry.DeleteAll(true);
+
+        // 5. Loop through each Lot line and create Reservation Entry & Lot No. Information
+        if LotLines.FindSet() then
+            repeat
                 QtyToHandle := LotLines."Receipt Qty";
                 QtyToHandleBase := Round(QtyToHandle * PurchLine."Qty. per Unit of Measure", 0.00001);
 
@@ -1532,8 +1550,9 @@ table 50062 "E3 GRN Work Sheet"
                 LotInformation.Modify(true);
 
             until LotLines.Next() = 0;
-        rec."Lot Assigned" := true;
-        rec.Modify();
+
+        Rec."Lot Assigned" := true;
+        Rec.Modify();
     end;
 
     procedure InitFromSalesInvoiceLine(PONo: Code[20])

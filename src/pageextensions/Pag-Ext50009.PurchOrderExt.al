@@ -245,12 +245,12 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
     begin
         PurchaseLine := purchLine;
 
-        PurchaseLine."Outstanding Qty. (Base)" := PurchaseLine."Outstanding Qty. (Base)" - purchLine."Short Close Qty";
+        PurchaseLine."Outstanding Qty. (Base)" := PurchaseLine."Outstanding Qty. (Base)" - purchLine."Short Close Qty" * purchLine."Qty. per Unit of Measure";
         PurchaseLine.Validate("Outstanding Qty. (Base)");
         PurchaseLine."Outstanding Quantity" := PurchaseLine."Outstanding Quantity" - purchLine."Short Close Qty";
         PurchaseLine.Validate("Outstanding Quantity");
-        PurchaseLine."Qty. to Receive" := PurchaseLine."Outstanding Quantity";
-        PurchaseLine."Qty. to Receive (Base)" := PurchaseLine."Outstanding Quantity";
+        //  PurchaseLine."Qty. to Receive" := PurchaseLine."Outstanding Quantity";
+        // PurchaseLine."Qty. to Receive (Base)" := PurchaseLine."Outstanding Quantity";
         PurchaseLine.Modify(true);
     end;
 
