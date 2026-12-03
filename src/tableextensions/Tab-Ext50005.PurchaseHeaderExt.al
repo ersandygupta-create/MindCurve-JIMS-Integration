@@ -357,6 +357,11 @@ tableextension 50005 "E3 HIS Purchase Header" extends "Purchase Header"
             Caption = 'Bill Handling Invoice Created';
             DataClassification = CustomerContent;
         }
+        field(81108; "GRN Date"; Date)
+        {
+            Caption = 'GRN Date';
+            DataClassification = CustomerContent;
+        }
     }
 
 

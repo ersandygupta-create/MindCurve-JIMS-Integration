@@ -38,6 +38,15 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
                 ToolTip = 'Specifies a value Voucher Type';
             }
         }
+        addbefore("Posting Date")
+        {
+            field("GRN Date"; Rec."GRN Date")
+            {
+                ApplicationArea = All;
+                Caption = 'GRN Date';
+                ToolTip = 'Specifies a value GRN Date';
+            }
+        }
         addbefore("Invoice Details")
         {
             group("JIMS Attributes")
@@ -85,6 +94,39 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
     }
     actions
     {
+        modify(Post)
+        {
+            trigger OnBeforeAction()
+            begin
+                if Rec."Posting Date" = WorkDate() then
+                    exit;
+
+                Rec.Validate("Posting Date", WorkDate());
+                CurrPage.SaveRecord();
+            end;
+        }
+        modify(Preview)
+        {
+            trigger OnBeforeAction()
+            begin
+                if Rec."Posting Date" = WorkDate() then
+                    exit;
+
+                Rec.Validate("Posting Date", WorkDate());
+                CurrPage.SaveRecord();
+            end;
+        }
+        modify(PostAndPrint)
+        {
+            trigger OnBeforeAction()
+            begin
+                if Rec."Posting Date" = WorkDate() then
+                    exit;
+
+                Rec.Validate("Posting Date", WorkDate());
+                CurrPage.SaveRecord();
+            end;
+        }
         addbefore(Post)
         {
             action(CheckAdvance)

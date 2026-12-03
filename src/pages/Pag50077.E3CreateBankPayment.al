@@ -352,17 +352,14 @@ page 50077 "Create Bank Payment"
                 UpdateDimensions(GenJnlLine, TempVendorPaymentBuffer);
 
                 GenJnlLine."Beneficiary Name" := Vendor."Beneficiary Name";
+
                 RecipientBankAccountCode := GenJnlLine."Recipient Bank Account";
                 if RecipientBankAccountCode = '' then
                     RecipientBankAccountCode := Vendor."Preferred Bank Account Code";
+
                 if VendorBankAccount.Get(Vendor."No.", RecipientBankAccountCode) then begin
                     GenJnlLine."E3 Bank Account No." := VendorBankAccount."Bank Account No.";
                     GenJnlLine."E3 IFSC Code" := VendorBankAccount."E3 IFSC Code";
-                    GenJnlLine."Beneficiary Name" :=
-                        CopyStr(Vendor."Beneficiary Name", 1,
-                            MaxStrLen(GenJnlLine."Beneficiary Name") -
-                            StrLen(GenJnlLine."E3 Bank Account No.") - StrLen(GenJnlLine."E3 IFSC Code") - 2) +
-                        '-' + GenJnlLine."E3 Bank Account No." + '-' + GenJnlLine."E3 IFSC Code";
                 end;
 
                 GenJnlLine.Insert();
