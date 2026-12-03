@@ -44,7 +44,7 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                 if PurchaseHeader.FindSet(true) then
                     repeat
                         if PurchaseHeader."Posting Date" <> PostingDate then begin
-                            PurchaseHeader.Validate("Posting Date", PostingDate);
+                            PurchaseHeader."Posting Date" := WorkDate();
                             PurchaseHeader.Modify(true);
 
                             if PurchaseHeader."No." = Rec."No." then
@@ -53,29 +53,22 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                     until PurchaseHeader.Next() = 0;
             end;
         }
+
         modify(Preview)
         {
             trigger OnBeforeAction()
             begin
-                if Rec."Posting Date" = WorkDate() then
-                    exit;
-
-                Rec.Validate("Posting Date", WorkDate());
-                CurrPage.SaveRecord();
+                ValidateCurrentInvoicePostingDate();
             end;
         }
+
         modify(PostAndPrint)
         {
             trigger OnBeforeAction()
             begin
-                if Rec."Posting Date" = WorkDate() then
-                    exit;
-
-                Rec.Validate("Posting Date", WorkDate());
-                CurrPage.SaveRecord();
+                ValidateCurrentInvoicePostingDate();
             end;
         }
-
         addafter(Action7)
         {
             action("Submit")
@@ -284,6 +277,17 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
             }
         }
     }
+    local procedure ValidateCurrentInvoicePostingDate()
+    begin
+        if Rec."Document Type" <> Rec."Document Type"::Invoice then
+            exit;
+
+        if Rec."Posting Date" = WorkDate() then
+            exit;
+
+        Rec."Posting Date" := WorkDate();
+        CurrPage.SaveRecord();
+    end;
 
     local procedure InsertBillHandling(PurchaseHeader: Record "Purchase Header"; EventName: Text[100])
     var

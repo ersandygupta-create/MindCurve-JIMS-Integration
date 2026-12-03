@@ -124,6 +124,8 @@ codeunit 50058 "E3 GRN Invoice Management"
             PaymentTerms.Get(PurchRcptHeader."Payment Terms Code");
             PurchHeader."Due Date" :=
                 CalcDate(PaymentTerms."Due Date Calculation", PurchRcptHeader."Posting Date");
+            PurchHeader."JIMS Due Date" :=
+            CalcDate(PaymentTerms."Due Date Calculation", PurchRcptHeader."Posting Date");
         end;
         PurchHeader.Modify(true);
 

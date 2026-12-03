@@ -507,6 +507,10 @@ codeunit 50001 "E3 HIS Event Subscriber"
     local procedure OnBeforePurchInvHeaderInsert(var PurchHeader: Record "Purchase Header"; var PurchInvHeader: Record "Purch. Inv. Header")
     begin
         PurchInvHeader."Voucher Type" := PurchHeader."Voucher Type";
+        if (PurchHeader."Document Type" = PurchHeader."Document Type"::Invoice) and
+       (PurchHeader."JIMS Due Date" <> 0D)
+    then
+            PurchInvHeader."Due Date" := PurchHeader."JIMS Due Date";
     end;
 
     // [EventSubscriber(ObjectType::Codeunit, Codeunit::"Purch.-Post (Yes/No)", 'OnBeforeConfirmPost', '', false, false)]
@@ -1484,5 +1488,7 @@ codeunit 50001 "E3 HIS Event Subscriber"
         ApprovalComment.Comment := CommentText;
         ApprovalComment.Insert(true);
     end;
+
+
 
 }

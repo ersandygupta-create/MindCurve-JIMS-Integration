@@ -51,9 +51,9 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
         {
             group("JIMS Attributes")
             {
-                field("DueDate"; Rec."Due Date")
+                field("DueDate"; Rec."JIMS Due Date")
                 {
-                    Caption = 'Due Date';
+                    Caption = 'JIMS Due Date';
                     ApplicationArea = All;
                     ToolTip = 'Specifies when the invoice is due. The program calculates the date using the Payment Terms Code and Document Date fields.';
                 }
@@ -98,33 +98,23 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
         {
             trigger OnBeforeAction()
             begin
-                if Rec."Posting Date" = WorkDate() then
-                    exit;
-
-                Rec.Validate("Posting Date", WorkDate());
-                CurrPage.SaveRecord();
+                ValidatePostingDate();
             end;
         }
+
         modify(Preview)
         {
             trigger OnBeforeAction()
             begin
-                if Rec."Posting Date" = WorkDate() then
-                    exit;
-
-                Rec.Validate("Posting Date", WorkDate());
-                CurrPage.SaveRecord();
+                ValidatePostingDate();
             end;
         }
+
         modify(PostAndPrint)
         {
             trigger OnBeforeAction()
             begin
-                if Rec."Posting Date" = WorkDate() then
-                    exit;
-
-                Rec.Validate("Posting Date", WorkDate());
-                CurrPage.SaveRecord();
+                ValidatePostingDate();
             end;
         }
         addbefore(Post)
@@ -170,6 +160,18 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
             }
         }
     }
+    local procedure ValidatePostingDate()
+    begin
+        if Rec."Document Type" <> Rec."Document Type"::Invoice then
+            exit;
+
+        if Rec."Posting Date" = WorkDate() then
+            exit;
+
+        Rec."Posting Date" := WorkDate();
+        CurrPage.SaveRecord();
+    end;
+
 
     local procedure CheckAdvance(PurchaseHeader: Record "Purchase Header")
     var
