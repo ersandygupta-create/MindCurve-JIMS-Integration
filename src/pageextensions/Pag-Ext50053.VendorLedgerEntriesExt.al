@@ -164,6 +164,26 @@ pageextension 50053 "E3 HIS Vend. Ledger Entries" extends "Vendor Ledger Entries
                 ERROR('Permission of Vendor Ledger View is not added in your access. If required please contact to IT Administrator ');
     END;
 
+    trigger OnOpenPage()
+    var
+        UserSetup: Record "User Setup";
+        ResponsibilityCenter: Record "Responsibility Center";
+    begin
+        if not UserSetup.Get(UserId) then
+            exit;
+
+        if UserSetup."Purchase Resp. Ctr. Filter" = '' then
+            exit;
+
+        if ResponsibilityCenter.Get(UserSetup."Purchase Resp. Ctr. Filter") then begin
+            if ResponsibilityCenter."Global Dimension 1 Code" <> '' then
+                Rec.SetRange(
+                    "Global Dimension 1 Code",
+                    ResponsibilityCenter."Global Dimension 1 Code"
+                );
+        end;
+    end;
+
     var
         VendorLedgerEntry: Record "Vendor Ledger Entry";
         CheckBln: Code[30];

@@ -32,6 +32,43 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
 
     actions
     {
+        modify(PostSelected)
+        {
+            trigger OnBeforeAction()
+            var
+                PurchaseHeader: Record "Purchase Header";
+                PostingDate: Date;
+            begin
+                PostingDate := WorkDate();
+                CurrPage.SetSelectionFilter(PurchaseHeader);
+                if PurchaseHeader.FindSet(true) then
+                    repeat
+                        if PurchaseHeader."Posting Date" <> PostingDate then begin
+                            PurchaseHeader."Posting Date" := WorkDate();
+                            PurchaseHeader.Modify(true);
+
+                            if PurchaseHeader."No." = Rec."No." then
+                                Rec := PurchaseHeader;
+                        end;
+                    until PurchaseHeader.Next() = 0;
+            end;
+        }
+
+        modify(Preview)
+        {
+            trigger OnBeforeAction()
+            begin
+                ValidateCurrentInvoicePostingDate();
+            end;
+        }
+
+        modify(PostAndPrint)
+        {
+            trigger OnBeforeAction()
+            begin
+                ValidateCurrentInvoicePostingDate();
+            end;
+        }
         addafter(Action7)
         {
             action("Submit")
@@ -107,7 +144,7 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
 
                             // Insert Bill Handling record
                             InsertBillHandling(PurchaseHeader, 'Submit to Finance');
-                            PurchaseHeader."Posting Date" := WorkDate();
+                            //PurchaseHeader."Posting Date" := WorkDate();
                             PurchaseHeader.Modify(true);
 
                             SelectedCount += 1;
@@ -150,7 +187,7 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                     if PurchaseHeader.FindSet() then
                         repeat
                             InsertBillHandling(PurchaseHeader, 'Accept to Finance');
-                            PurchaseHeader."Posting Date" := WorkDate();
+                            PurchaseHeader."Posting Date" := 0D;
                             PurchaseHeader.Modify(true);
                         until PurchaseHeader.Next() = 0;
 
@@ -213,7 +250,7 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                     // 7. Update Purchase Invoice fields
                     PurchaseHeader.ModifyAll("Receive Finance", false);
                     PurchaseHeader.ModifyAll("Submit to Finance", false);
-
+                    PurchaseHeader.ModifyAll("Posting Date", WorkDate());
                     CurrPage.Update(false);
 
                     // 8. Confirmation
@@ -240,6 +277,17 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
             }
         }
     }
+    local procedure ValidateCurrentInvoicePostingDate()
+    begin
+        if Rec."Document Type" <> Rec."Document Type"::Invoice then
+            exit;
+
+        if Rec."Posting Date" = WorkDate() then
+            exit;
+
+        Rec."Posting Date" := WorkDate();
+        CurrPage.SaveRecord();
+    end;
 
     local procedure InsertBillHandling(PurchaseHeader: Record "Purchase Header"; EventName: Text[100])
     var
@@ -255,7 +303,7 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
         BillHandling."Challan No." := PurchaseHeader."Vendor Invoice No.";
         BillHandling."Challan Date" := PurchaseHeader."Document Date";
         BillHandling."GRN No." := PurchaseHeader."Receipt No.";
-        BillHandling."GRN Date" := PurchaseHeader."Receipt Date";
+        BillHandling."GRN Date" := PurchaseHeader."GRN Date";
         BillHandling."Bill Handling No." := PurchaseHeader."Submit Doc No.";
         BillHandling."Due Date" := PurchaseHeader."Due Date";
         BillHandling.Remarks := PurchaseHeader."Posting Description";
@@ -284,7 +332,7 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
         BillHandling."Challan No." := PurchaseHeader."Vendor Invoice No.";
         BillHandling."Challan Date" := PurchaseHeader."Document Date";
         BillHandling."GRN No." := PurchaseHeader."Receipt No.";
-        BillHandling."GRN Date" := PurchaseHeader."Receipt Date";
+        BillHandling."GRN Date" := PurchaseHeader."GRN Date";
         BillHandling."Bill Handling No." := PurchaseHeader."Submit Doc No.";
         BillHandling."Due Date" := PurchaseHeader."Due Date";
 

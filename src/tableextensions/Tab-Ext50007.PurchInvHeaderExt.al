@@ -85,6 +85,16 @@ tableextension 50007 "E3 HIS Purch. Inv. Header" extends "Purch. Inv. Header"
             Caption = 'Net Amount';
             DataClassification = CustomerContent;
         }
+        field(81108; "GRN Date"; Date)
+        {
+            Caption = 'GRN Date';
+            DataClassification = CustomerContent;
+        }
+        field(81109; "JIMS Due Date"; Date)
+        {
+            Caption = 'JIMS Due Date';
+            DataClassification = CustomerContent;
+        }
 
     }
 }

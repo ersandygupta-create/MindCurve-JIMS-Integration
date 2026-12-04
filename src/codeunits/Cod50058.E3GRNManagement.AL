@@ -111,6 +111,7 @@ codeunit 50058 "E3 GRN Invoice Management"
         PurchHeader."Receipt Date" := WorkDate();
         PurchHeader.Validate("Order Date", PurchRcptHeader."Order Date");
         PurchHeader.Validate("Posting Date", WorkDate());
+        PurchHeader."GRN Date" := PurchRcptHeader."Posting Date";
         PurchHeader.Validate("Document Date", PurchRcptHeader."Document Date");
         PurchHeader.Validate("Pay-to Vendor No.", PurchRcptHeader."Pay-to Vendor No.");
         PurchHeader."Posting Description" := PurchRcptHeader."Posting Description";
@@ -118,11 +119,13 @@ codeunit 50058 "E3 GRN Invoice Management"
             PurchHeader.Validate("Location Code", PurchRcptHeader."Location Code");
         PurchHeader.Validate("Currency Code", PurchRcptHeader."Currency Code");
         if PurchHeader."Payment Terms Code" = '' then
-            PurchHeader."Due Date" := PurchHeader."Posting Date"
+            PurchHeader."Due Date" := PurchRcptHeader."Posting Date"
         else begin
-            PaymentTerms.Get(PurchHeader."Payment Terms Code");
+            PaymentTerms.Get(PurchRcptHeader."Payment Terms Code");
             PurchHeader."Due Date" :=
-                CalcDate(PaymentTerms."Due Date Calculation", PurchHeader."Posting Date");
+                CalcDate(PaymentTerms."Due Date Calculation", PurchRcptHeader."Posting Date");
+            PurchHeader."JIMS Due Date" :=
+            CalcDate(PaymentTerms."Due Date Calculation", PurchRcptHeader."Posting Date");
         end;
         PurchHeader.Modify(true);
 
