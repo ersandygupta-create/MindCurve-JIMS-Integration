@@ -101,15 +101,6 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
                 ValidatePostingDate();
             end;
         }
-
-        modify(Preview)
-        {
-            trigger OnBeforeAction()
-            begin
-                ValidatePostingDate();
-            end;
-        }
-
         modify(PostAndPrint)
         {
             trigger OnBeforeAction()

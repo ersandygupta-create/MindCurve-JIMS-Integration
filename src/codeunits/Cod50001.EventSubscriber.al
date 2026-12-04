@@ -87,10 +87,13 @@ codeunit 50001 "E3 HIS Event Subscriber"
     end;
 
     [EventSubscriber(ObjectType::CodeUnit, codeUnit::"Purch.-Post", 'OnBeforePostPurchaseDoc', '', true, true)]
-    local procedure ModifyConfimationForPurchaseOrderPosting(PurchaseHeader: Record "Purchase Header")
+    local procedure ModifyConfimationForPurchaseOrderPosting(var PurchaseHeader: Record "Purchase Header"; PreviewMode: Boolean)
     var
         PurchLine: Record "Purchase Line";
     begin
+
+        if PreviewMode and (PurchaseHeader."Document Type" = PurchaseHeader."Document Type"::Invoice) then
+            PurchaseHeader."Posting Date" := WorkDate();
 
         if PurchaseHeader."Posting Date" = 0D then
             Error('Posting Date must be filled before posting the document.');
@@ -1427,7 +1430,7 @@ codeunit 50001 "E3 HIS Event Subscriber"
             exit;
 
         if PurchaseHeader."Submit to Finance" and PurchaseHeader."Receive Finance" then
-            PurchaseHeader."Posting Date" := Today()
+            PurchaseHeader."Posting Date" := WorkDate()
         else
             Error('Posting is not allowed. Submit to Finance and Received to Finance must both be enabled.');
     end;

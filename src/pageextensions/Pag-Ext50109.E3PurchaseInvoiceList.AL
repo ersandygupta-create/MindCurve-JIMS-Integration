@@ -53,15 +53,6 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                     until PurchaseHeader.Next() = 0;
             end;
         }
-
-        modify(Preview)
-        {
-            trigger OnBeforeAction()
-            begin
-                ValidateCurrentInvoicePostingDate();
-            end;
-        }
-
         modify(PostAndPrint)
         {
             trigger OnBeforeAction()
