@@ -282,6 +282,7 @@ page 50077 "Create Bank Payment"
     var
         Vendor: Record Vendor;
         VendorBankAccount: Record "Vendor Bank Account";
+        PayingBankAccount: Record "Bank Account";
         GenJournalTemplate: Record "Gen. Journal Template";
         GenJournalBatch: Record "Gen. Journal Batch";
         RecipientBankAccountCode: Code[20];
@@ -360,10 +361,45 @@ page 50077 "Create Bank Payment"
                 if VendorBankAccount.Get(Vendor."No.", RecipientBankAccountCode) then begin
                     GenJnlLine."E3 Bank Account No." := VendorBankAccount."Bank Account No.";
                     GenJnlLine."E3 IFSC Code" := VendorBankAccount."E3 IFSC Code";
+                    GenJnlLine."Beneficiary Name" := FormatBeneficiaryName(
+                        Vendor, VendorBankAccount, PayingBankAccount."IFSC Code", GenJnlLine.Amount);
+
                 end;
 
                 GenJnlLine.Insert();
             until TempVendorPaymentBuffer.Next() = 0;
+    end;
+
+    local procedure FormatBeneficiaryName(Vendor: Record Vendor; VendorBankAccount: Record "Vendor Bank Account"; PayingBankIFSC: Text; PaymentAmount: Decimal): Text[200]
+    var
+        BeneficiaryName: Text[200];
+        PartyName: Text;
+        PaymentPrefix: Text;
+        BankDetails: Text;
+        NeftPrefixLbl: Label 'Yourself for Neft-', Locked = true;
+        RtgsPrefixLbl: Label 'Yourself for Rtgs-', Locked = true;
+    begin
+        if (StrLen(PayingBankIFSC) < 4) or (StrLen(VendorBankAccount."E3 IFSC Code") < 4) then
+            exit(Vendor."Beneficiary Name");
+
+        PartyName := Vendor."Beneficiary Name";
+        if PartyName = '' then
+            PartyName := Vendor.Name;
+
+        BankDetails := '-' + VendorBankAccount."Bank Account No.";
+        if UpperCase(CopyStr(PayingBankIFSC, 1, 4)) <> UpperCase(CopyStr(VendorBankAccount."E3 IFSC Code", 1, 4)) then begin
+            BankDetails += '-' + VendorBankAccount."E3 IFSC Code";
+            if Abs(PaymentAmount) <= 200000 then
+                PaymentPrefix := NeftPrefixLbl
+            else
+                PaymentPrefix := RtgsPrefixLbl;
+        end;
+
+        BeneficiaryName := PaymentPrefix +
+            CopyStr(PartyName + '-' + VendorBankAccount.Name, 1,
+                MaxStrLen(BeneficiaryName) - StrLen(PaymentPrefix) - StrLen(BankDetails)) +
+            BankDetails;
+        exit(BeneficiaryName);
     end;
 
     // local procedure CopyTempPaymentBufferToGenJournalLines(var TempVendorPaymentBuffer: Record "Vendor Payment Buffer" temporary; var GenJnlLine: Record "Gen. Journal Line"; DocumentsToApply: List of [Text])

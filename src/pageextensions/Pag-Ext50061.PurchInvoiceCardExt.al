@@ -5,11 +5,11 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
     {
         modify("Buy-from Vendor No.")
         {
-            Editable = Rec."Buy-from Vendor No." = '';
+            Editable = CanEditPurchaseVendor or (Rec."Buy-from Vendor No." = '');
         }
         modify("Buy-from Vendor Name")
         {
-            Editable = Rec."Buy-from Vendor Name" = '';
+            Editable = CanEditPurchaseVendor or (Rec."Buy-from Vendor Name" = '');
         }
         addlast(General)
         {
@@ -255,7 +255,16 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
         CanEditBillHandlingHeader := not Rec."Bill Handling Invoice Created";
     end;
 
+    trigger OnOpenPage()
     var
+        UserSetup: Record "User Setup";
+    begin
+        if UserSetup.Get(UserId()) then
+            CanEditPurchaseVendor := UserSetup."Purchase VendorCode Name Edit";
+    end;
+
+    var
+        CanEditPurchaseVendor: Boolean;
         CanEditBillHandlingHeader: Boolean;
 
 }
