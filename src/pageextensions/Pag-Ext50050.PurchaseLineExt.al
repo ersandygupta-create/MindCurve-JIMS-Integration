@@ -303,6 +303,8 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                         // purchLine."Qty. to Receive" := purchline."Outstanding Quantity";
                         // purchLine."Qty. to Receive (Base)" := purchLine."Outstanding Quantity";
                         purchLine."Short Closed" := true;
+                        purchline."Total Short Close Qty" += purchline."Short Close Qty";
+                        purchline."Short Close Qty" := 0;
                         purchLine.Modify(true);
                         Message('Purchase line %1 has been short closed.', rec."Line No.");
                     end else

@@ -715,7 +715,7 @@ table 50062 "E3 GRN Work Sheet"
             repeat
                 if Get(PurchLine."Document No.", PurchLine."Line No.") then
                     continue;
-                if purchline."Quantity" = purchline."Quantity Received" + PurchLine."Short Close Qty" then
+                if purchline."Quantity" = purchline."Quantity Received" + PurchLine."Total Short Close Qty" then
                     continue;
 
                 GrnWorksheet.Reset();

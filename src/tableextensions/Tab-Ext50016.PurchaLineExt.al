@@ -208,6 +208,13 @@ tableextension 50016 "E3 HIS Purcha Line" extends "Purchase Line"
             Editable = false;
             MinValue = 0;
         }
+        field(70010; "Total Short Close Qty"; Decimal)
+        {
+            Caption = 'Total Close Qty';
+            DataClassification = CustomerContent;
+            Editable = false;
+            MinValue = 0;
+        }
 
         modify("No.")
         {
