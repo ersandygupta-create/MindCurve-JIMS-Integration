@@ -92,8 +92,13 @@ codeunit 50001 "E3 HIS Event Subscriber"
         PurchLine: Record "Purchase Line";
     begin
 
-        if PreviewMode and (PurchaseHeader."Document Type" = PurchaseHeader."Document Type"::Invoice) then
-            PurchaseHeader."Posting Date" := WorkDate();
+        if PurchaseHeader."Document Type" = PurchaseHeader."Document Type"::Invoice then begin
+            if not PurchaseHeader."Bill Handling Invoice Created" then
+                exit;
+
+            if PreviewMode then
+                PurchaseHeader."Posting Date" := WorkDate();
+        end;
 
         if PurchaseHeader."Posting Date" = 0D then
             Error('Posting Date must be filled before posting the document.');
@@ -1427,6 +1432,9 @@ codeunit 50001 "E3 HIS Event Subscriber"
         CommitIsSupressed: Boolean)
     begin
         if PurchaseHeader."Document Type" <> PurchaseHeader."Document Type"::Invoice then
+            exit;
+
+        if not PurchaseHeader."Bill Handling Invoice Created" then
             exit;
 
         if PurchaseHeader."Submit to Finance" and PurchaseHeader."Receive Finance" then
