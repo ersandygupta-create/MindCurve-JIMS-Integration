@@ -219,6 +219,11 @@ page 50206 "E3 Advanced User Control Setup"
                         ApplicationArea = All;
                         ToolTip = 'Specifies whether the user is allowed to open the Purchase Order page.';
                     }
+                    field("Purchase VendorCode Name Edit"; Rec."Purchase VendorCode Name Edit")
+                    {
+                        ApplicationArea = All;
+                        ToolTip = 'You do not have permission to edit Purchase Vendor Code';
+                    }
                     field("PO Delete"; Rec."PO Delete")
                     {
                         ApplicationArea = All;
@@ -248,6 +253,16 @@ page 50206 "E3 Advanced User Control Setup"
                     {
                         ApplicationArea = All;
                         ToolTip = 'You do not have permission Submit to finance document';
+                    }
+                }
+                group(PurchaseReceipt)
+                {
+                    Caption = 'Purchase Receipt';
+
+                    field("Undo Receipt"; Rec."Undo Receipt")
+                    {
+                        ApplicationArea = All;
+                        ToolTip = 'You do not have permission to Undo Receipt document';
                     }
                 }
             }

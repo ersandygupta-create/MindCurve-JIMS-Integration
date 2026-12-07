@@ -53,15 +53,6 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                     until PurchaseHeader.Next() = 0;
             end;
         }
-
-        modify(Preview)
-        {
-            trigger OnBeforeAction()
-            begin
-                ValidateCurrentInvoicePostingDate();
-            end;
-        }
-
         modify(PostAndPrint)
         {
             trigger OnBeforeAction()
@@ -349,28 +340,47 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
     end;
 
     trigger OnOpenPage()
+    var
+        PreviousFilterGroup: Integer;
     begin
-        UpdateButtonVisibility();
+        if not UserSetup.Get(UserId()) then
+            Error(PurchaseInvoiceAccessErr);
+
+        if not UserSetup."Purchase Invoice" then
+            Error(PurchaseInvoiceAccessErr);
+
+        if UserSetup."Submit to Finance" and UserSetup."Receive Finance" then
+            exit;
+
+        PreviousFilterGroup := Rec.FilterGroup();
+        if UserSetup."Submit to Finance" or UserSetup."Receive Finance" then begin
+            // Include regular invoices or invoices at the permitted Bill Handling stage.
+            Rec.FilterGroup(-1);
+            Rec.SetRange("Bill Handling Invoice Created", false);
+            Rec.SetRange("Submit to Finance", UserSetup."Receive Finance");
+        end else begin
+            Rec.FilterGroup(100);
+            Rec.SetRange("Bill Handling Invoice Created", false);
+        end;
+        Rec.FilterGroup(PreviousFilterGroup);
     end;
+
 
     trigger OnAfterGetRecord()
     begin
         Rec.CalculateGSTAmount();
     end;
 
-    local procedure UpdateButtonVisibility()
+    trigger OnAfterGetCurrRecord()
     begin
-        Clear(ShowSubmitButton);
-        Clear(ShowAcceptButton);
-
-        if UserSetup.Get(UserId()) then begin
-            ShowSubmitButton := UserSetup."Receive Finance";
-            ShowAcceptButton := UserSetup."Submit to Finance";
-        end;
+        ShowSubmitButton := Rec."Bill Handling Invoice Created" and UserSetup."Submit to Finance";
+        ShowAcceptButton := Rec."Bill Handling Invoice Created" and UserSetup."Receive Finance";
     end;
 
     var
         UserSetup: Record "User Setup";
         ShowSubmitButton: Boolean;
         ShowAcceptButton: Boolean;
+        PurchaseInvoiceAccessErr: Label 'You do not have permission to open the Purchase Invoices page.';
+
 }

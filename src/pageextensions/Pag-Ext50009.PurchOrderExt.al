@@ -6,11 +6,11 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
     {
         modify("Buy-from Vendor No.")
         {
-            Editable = Rec."Buy-from Vendor No." = '';
+            Editable = CanEditPurchaseVendor or (Rec."Buy-from Vendor No." = '');
         }
         modify("Buy-from Vendor Name")
         {
-            Editable = Rec."Buy-from Vendor Name" = '';
+            Editable = CanEditPurchaseVendor or (Rec."Buy-from Vendor Name" = '');
         }
         addlast(General)
         {
@@ -235,6 +235,9 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
         if not UserSetup."Purchase Order" then
             Error('You do not have permission to open Purchase Order.');
 
+        CanEditPurchaseVendor := UserSetup."Purchase VendorCode Name Edit";
+
+
         if Rec.Cancelled then
             Error('Purchase Order %1 is cancelled and cannot be opened.', Rec."No.");
     end;
@@ -294,6 +297,8 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
 
     var
         CanEditCustomFields: Boolean;
+        CanEditPurchaseVendor: Boolean;
+
 
     trigger OnAfterGetCurrRecord()
     begin

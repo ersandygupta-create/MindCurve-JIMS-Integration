@@ -345,6 +345,7 @@ report 50011 "Purchase Order Register"
         ExcelBuf.AddColumn('Payment Terms', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Payment Terms
         ExcelBuf.AddColumn('Remarks ', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Comment
         ExcelBuf.AddColumn('Delivery Terms ', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Delivery Terms
+        ExcelBuf.AddColumn('FOC', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//FOC        
         ExcelBuf.AddColumn('Short Closed', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Short Close
         ExcelBuf.AddColumn('Short Close Reason', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Short Close
         ExcelBuf.AddColumn('Short Closed Qty', false, '', true, false, true, '', ExcelBuf."Cell Type"::Text);//Short Close
@@ -417,7 +418,7 @@ report 50011 "Purchase Order Register"
             ExcelBuf.AddColumn(0, false, '', false, false, false, '', ExcelBuf."Cell Type"::Number)
         else
             if "Purchase Line"."Short Closed" then
-                ExcelBuf.AddColumn("Purchase Line"."Outstanding Quantity" - "Purchase Line"."Short Close Qty", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number)
+                ExcelBuf.AddColumn("Purchase Line"."Outstanding Quantity", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number)
             else
                 ExcelBuf.AddColumn("Purchase Line"."Outstanding Quantity", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);
         ExcelBuf.AddColumn("Purchase Line"."Qty. Rcd. Not Invoiced (Base)", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);//company
@@ -499,6 +500,7 @@ report 50011 "Purchase Order Register"
         End;
         ExcelBuf.AddColumn(txtcommentNote, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//company
         ExcelBuf.AddColumn(PurchaseHeader."E3 Delivery Terms", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Delivery terms
+        ExcelBuf.AddColumn("Purchase Line".FOC, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//FOC
         ExcelBuf.AddColumn("Purchase Line"."Short Closed", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
         ExcelBuf.AddColumn("Purchase Line"."Short Close Reason", false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
         if "Purchase Line"."Short Closed" then

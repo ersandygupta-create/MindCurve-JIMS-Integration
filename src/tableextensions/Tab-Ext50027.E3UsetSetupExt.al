@@ -329,5 +329,15 @@ tableextension 50027 "E3 Uset Setup Ext" extends "User Setup"
             Caption = 'GE Line Delete';
             DataClassification = CustomerContent;
         }
+        field(50063; "Undo Receipt"; Boolean)
+        {
+            Caption = 'Undo Receipt';
+            DataClassification = CustomerContent;
+        }
+        field(50064; "Purchase VendorCode Name Edit"; Boolean)
+        {
+            Caption = 'Purchase VendorCode and Name Editable';
+            DataClassification = CustomerContent;
+        }
     }
 }

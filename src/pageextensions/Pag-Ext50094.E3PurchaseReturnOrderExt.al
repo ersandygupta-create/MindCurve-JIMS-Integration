@@ -4,12 +4,13 @@ pageextension 50094 "E3 Purchase Return Order Ext" extends "Purchase Return Orde
     {
         modify("Buy-from Vendor No.")
         {
-            Editable = Rec."Buy-from Vendor No." = '';
+            Editable = CanEditPurchaseVendor or (Rec."Buy-from Vendor No." = '');
         }
         modify("Buy-from Vendor Name")
         {
-            Editable = Rec."Buy-from Vendor Name" = '';
+            Editable = CanEditPurchaseVendor or (Rec."Buy-from Vendor Name" = '');
         }
+
         addbefore("No.")
         {
             field("Voucher Type"; Rec."Voucher Type")
@@ -45,6 +46,15 @@ pageextension 50094 "E3 Purchase Return Order Ext" extends "Purchase Return Orde
         // Add changes to page actions here
     }
 
+    trigger OnOpenPage()
     var
-        myInt: Integer;
+        UserSetup: Record "User Setup";
+    begin
+        if UserSetup.Get(UserId()) then
+            CanEditPurchaseVendor := UserSetup."Purchase VendorCode Name Edit";
+    end;
+
+    var
+        CanEditPurchaseVendor: Boolean;
+
 }

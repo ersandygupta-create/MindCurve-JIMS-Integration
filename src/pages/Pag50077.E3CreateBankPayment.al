@@ -282,11 +282,13 @@ page 50077 "Create Bank Payment"
     var
         Vendor: Record Vendor;
         VendorBankAccount: Record "Vendor Bank Account";
+        PayingBankAccount: Record "Bank Account";
         GenJournalTemplate: Record "Gen. Journal Template";
         GenJournalBatch: Record "Gen. Journal Batch";
         RecipientBankAccountCode: Code[20];
         LastLineNo: Integer;
     begin
+        PayingBankAccount.Get(BalAccountNo);
         GenJnlLine.LockTable();
         GenJournalBatch.Get(JournalTemplateName, JournalBatchName);
         GenJournalTemplate.Get(JournalTemplateName);
@@ -362,9 +364,37 @@ page 50077 "Create Bank Payment"
                     GenJnlLine."E3 IFSC Code" := VendorBankAccount."E3 IFSC Code";
                 end;
 
+                GenJnlLine."Beneficiary Name" := FormatBeneficiaryName(
+                    Vendor."Beneficiary Name", PayingBankAccount."IFSC Code",
+                    GenJnlLine."E3 IFSC Code", GenJnlLine.Amount);
+
+                //end;
+
                 GenJnlLine.Insert();
             until TempVendorPaymentBuffer.Next() = 0;
     end;
+
+    local procedure FormatBeneficiaryName(VendorBeneficiaryName: Text[200]; PayingBankIFSC: Text; VendorBankIFSC: Text; PaymentAmount: Decimal): Text[200]
+    var
+        PaymentPrefix: Text;
+        NeftPrefixLbl: Label 'Yourself for Neft-', Locked = true;
+        RtgsPrefixLbl: Label 'Yourself for Rtgs-', Locked = true;
+    begin
+        if (VendorBeneficiaryName = '') or (StrLen(PayingBankIFSC) < 4) or (StrLen(VendorBankIFSC) < 4) then
+            exit(VendorBeneficiaryName);
+
+        if UpperCase(CopyStr(PayingBankIFSC, 1, 4)) = UpperCase(CopyStr(VendorBankIFSC, 1, 4)) then
+            exit(VendorBeneficiaryName);
+
+        if Abs(PaymentAmount) <= 200000 then
+            PaymentPrefix := NeftPrefixLbl
+        else
+            PaymentPrefix := RtgsPrefixLbl;
+
+        exit(CopyStr(PaymentPrefix + VendorBeneficiaryName, 1, MaxStrLen(VendorBeneficiaryName)));
+    end;
+
+
 
     // local procedure CopyTempPaymentBufferToGenJournalLines(var TempVendorPaymentBuffer: Record "Vendor Payment Buffer" temporary; var GenJnlLine: Record "Gen. Journal Line"; DocumentsToApply: List of [Text])
     // var
