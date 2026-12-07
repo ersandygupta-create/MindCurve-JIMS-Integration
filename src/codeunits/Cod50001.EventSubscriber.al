@@ -1490,5 +1490,28 @@ codeunit 50001 "E3 HIS Event Subscriber"
     end;
 
 
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Purch.-Post", 'OnAfterPostPurchaseDoc', '', false, false)]
+    local procedure HandleOnAfterPostPurchaseDoc(var PurchaseHeader: Record "Purchase Header"; var GenJnlPostLine: Codeunit "Gen. Jnl.-Post Line"; PurchRcpHdrNo: Code[20]; RetShptHdrNo: Code[20]; PurchInvHdrNo: Code[20]; PurchCrMemoHdrNo: Code[20]; CommitIsSupressed: Boolean)
+    var
+        PurchLine: Record "Purchase Line";
+    begin
+        if PurchRcpHdrNo = '' then
+            exit;
 
+        if PurchaseHeader."Document Type" <> PurchaseHeader."Document Type"::Order then
+            exit;
+
+        PurchLine.Reset();
+        PurchLine.SetRange("Document Type", PurchaseHeader."Document Type");
+        PurchLine.SetRange("Document No.", PurchaseHeader."No.");
+        PurchLine.SetFilter("Total Short Close Qty", '<>0');
+        if PurchLine.FindSet() then
+            repeat
+                PurchLine."Outstanding Quantity" := purchline.Quantity - purchline."Quantity Received" - PurchLine."Total Short Close Qty";
+                PurchLine."Outstanding Qty. (Base)" := PurchLine."Outstanding Quantity" * PurchLine."Qty. per Unit of Measure";
+                if PurchLine."Outstanding Quantity" < 0 then
+                    PurchLine."Outstanding Quantity" := 0;
+                PurchLine.Modify();
+            until PurchLine.Next() = 0;
+    end;
 }
