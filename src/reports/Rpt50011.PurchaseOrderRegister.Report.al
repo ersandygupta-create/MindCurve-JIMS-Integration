@@ -511,12 +511,13 @@ report 50011 "Purchase Order Register"
             if ReasonCode.FindFirst then
                 ExcelBuf.AddColumn(ReasonCode.Description, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
 
-        end else begin
+        end else if purchaseHeader."Short Close Reason" <> '' then begin
             reasonCode.Reset();
             reasonCode.SetRange(Code, purchaseHeader."Short Close Reason");
             if ReasonCode.FindFirst then
                 ExcelBuf.AddColumn(ReasonCode.Description, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
-        end;
+        end else
+            ExcelBuf.AddColumn('', false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//short close
         //  if "Purchase Line"."Short Closed" then
         ExcelBuf.AddColumn("Purchase Line"."Total Short Close Qty", false, '', false, false, false, '', ExcelBuf."Cell Type"::Number);
         //else
@@ -535,12 +536,13 @@ report 50011 "Purchase Order Register"
             reasonCode.SetRange(Code, "Purchase Line"."Cancel Reason");
             if ReasonCode.FindFirst then
                 ExcelBuf.AddColumn(ReasonCode.Description, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Reason
-        end else begin
+        end else if purchaseHeader."Reason Code" <> '' then begin
             reasonCode.Reset();
             reasonCode.SetRange(Code, purchaseHeader."Reason Code");
             if ReasonCode.FindFirst then
                 ExcelBuf.AddColumn(ReasonCode.Description, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Reason
-        end;
+        end else
+            ExcelBuf.AddColumn('', false, '', false, false, false, '', ExcelBuf."Cell Type"::Text);//Cancel Reason
 
         if purchaseHeader.Cancelled = true then
             ExcelBuf.AddColumn(PurchaseHeader.SystemModifiedAt, false, '', false, false, false, '', ExcelBuf."Cell Type"::Text)//System Modified Date Time

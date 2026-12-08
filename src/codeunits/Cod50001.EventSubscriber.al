@@ -1497,7 +1497,8 @@ codeunit 50001 "E3 HIS Event Subscriber"
         ApprovalComment."User ID" := ApprovalEntry."Sender ID";
         ApprovalComment."Date and Time" := CurrentDateTime();
         ApprovalComment.Comment := CommentText;
-        ApprovalComment.Insert(true);
+        // ApprovalComment.Insert(true);
+        ApprovalComment.Insert();
     end;
 
 

@@ -169,10 +169,10 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
                         exit;
                     end;
 
-                    if Rec.Status = Rec.Status::Released then
-                        ReleasePurchDoc.PerformManualReopen(Rec);
+                    // if Rec.Status = Rec.Status::Released then
+                    //     ReleasePurchDoc.PerformManualReopen(Rec);
 
-                    CheckPoStatus();
+                    //  CheckPoStatus();
                     Rec.TestField("Reason Code");
                     purchaseline.reset();
                     purchaseline.SetRange("Document Type", rec."Document Type");
@@ -206,9 +206,12 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
                 trigger OnAction()
                 var
                     purchaseline: record "Purchase Line";
+                    ReleasePurchDoc: Codeunit "Release Purchase Document";
                 begin
-                    CheckPoStatus();
+                    // CheckPoStatus();
                     rec.TestField("Short Close Reason");
+                    // if Rec.Status = Rec.Status::Released then
+                    //     ReleasePurchDoc.PerformManualReopen(Rec);
                     purchaseline.reset();
                     purchaseline.SetRange("Document Type", rec."Document Type");
                     purchaseline.SetRange("Document No.", Rec."No.");

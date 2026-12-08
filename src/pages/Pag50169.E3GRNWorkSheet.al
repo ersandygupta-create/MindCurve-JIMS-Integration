@@ -733,6 +733,7 @@ page 50169 "E3 GRN Work Sheet"
                                 SkippedCount += 1;
                                 continue;
                             end;
+                            ValidateInvoiceQtyForOrigLine(SelectedGRNLine);
 
                             SelectedGRNLine.CreateItemTrackingForPurchLine();
                             SelectedCount += 1;
@@ -975,6 +976,49 @@ page 50169 "E3 GRN Work Sheet"
             until GRNLine.Next() = 0;
 
         GRNHeader.Modify(true);
+    end;
+
+    local procedure ValidateInvoiceQtyForOrigLine(GRNLine: Record "E3 GRN Work Sheet")
+    var
+        PurchLine: Record "Purchase Line";
+        SplitGRNLine: Record "E3 GRN Work Sheet";
+        OrigLineNo: Integer;
+        TotalInvoiceQty: Decimal;
+    begin
+        if GRNLine."Invoice Qty" <= 0 then
+            Error(
+                'Invoice Qty must be greater than zero for PO %1, Line %2.',
+                GRNLine."PO No.",
+                GRNLine."Line No.");
+
+        SplitGRNLine.Reset();
+        SplitGRNLine.SetRange("PO No.", GRNLine."PO No.");
+
+        if GRNLine."Orig. Line No." <> 0 then begin
+            OrigLineNo := GRNLine."Orig. Line No.";
+            SplitGRNLine.SetRange("Orig. Line No.", OrigLineNo);
+        end else begin
+            OrigLineNo := GRNLine."Line No.";
+            SplitGRNLine.SetRange("Line No.", OrigLineNo);
+        end;
+
+        if not PurchLine.Get(PurchLine."Document Type"::Order, GRNLine."PO No.", OrigLineNo) then
+            Error(
+                'Purchase Order %1, Original Line %2 was not found.',
+                GRNLine."PO No.",
+                OrigLineNo);
+
+        SplitGRNLine.CalcSums("Invoice Qty");
+        TotalInvoiceQty := SplitGRNLine."Invoice Qty";
+
+        // Use PurchLine."Outstanding Quantity" instead of PurchLine.Quantity if partial receipts were already posted
+        if TotalInvoiceQty > PurchLine.Quantity - PurchLine."Quantity Received" - PurchLine."Total Short Close Qty" then
+            Error(
+                'Total Invoice Qty (%1) across split lines cannot exceed Purchase Line Remaining Quantity (%2) for PO %3, Original Line %4.',
+                TotalInvoiceQty,
+                PurchLine.Quantity,
+                GRNLine."PO No.",
+                OrigLineNo);
     end;
 
 

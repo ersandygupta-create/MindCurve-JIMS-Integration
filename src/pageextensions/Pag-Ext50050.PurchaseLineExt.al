@@ -109,6 +109,11 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
             {
                 ApplicationArea = All;
             }
+            field(totalShortCloseQty; Rec."Total Short Close Qty")
+            {
+                tooltip = 'Specifies the total quantity that has been short closed for the purchase order line.';
+                ApplicationArea = All;
+            }
         }
         addafter("TDS Section Code")
         {
@@ -291,9 +296,17 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                 trigger OnAction()
                 var
                     purchLine: Record "Purchase Line";
+                    PurchHeader: Record "Purchase Header";
+                    ReleasePurchDoc: Codeunit "Release Purchase Document";
+
                 begin
-                    CheckPoStatus();
+                    //CheckPoStatus();
                     rec.TestField("Short Close Reason");
+
+                    PurchHeader.get(Rec."Document Type", Rec."Document No.");
+                    // if PurchHeader.Status = PurchHeader.Status::Released then
+                    //     ReleasePurchDoc.PerformManualReopen(PurchHeader);
+
                     if rec."Short Close Qty" <> 0 then begin
                         purchLine := Rec;
                         purchLine."Outstanding Quantity" := purchLine."Outstanding Quantity" - purchline."Short Close Qty";
@@ -329,10 +342,10 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                     ReleasePurchDoc: Codeunit "Release Purchase Document";
                 begin
                     PurchaseHeader.Get(Rec."Document Type", Rec."Document No.");
-                    if PurchaseHeader.Status = PurchaseHeader.Status::Released then
-                        ReleasePurchDoc.PerformManualReopen(PurchaseHeader);
+                    // if PurchaseHeader.Status = PurchaseHeader.Status::Released then
+                    //     ReleasePurchDoc.PerformManualReopen(PurchaseHeader);
 
-                    CheckPoStatus();
+                    // CheckPoStatus();
                     CurrPage.SaveRecord();
                     PurchaseLine.LockTable();
                     PurchaseLine.Get(Rec."Document Type", Rec."Document No.", Rec."Line No.");
