@@ -199,16 +199,23 @@ page 50218 "E3 Bill Application List"
                     BillApp: Record "E3 Bill Application";
                     BillAppJV: Record "E3 Bill Application";
                     GenJnlLine: Record "Gen. Journal Line";
+                    HisIntegrationSetupLine: Record "E3 HIS Integration Setup Line";
                     MappingSetup: Record "E3 Settlement Mapping Setup";
                     OrgReceipt: Record "E3 Organization Receipt";
                     GenJnlBatch: Record "Gen. Journal Batch";
                     LineNo: Integer;
-                    TemplateName: Code[10];
-                    BatchName: Code[10];
+                    TemplateName: Code[20];
+                    BatchName: Code[20];
                     TotalDebit: Decimal;
+
                 begin
                     // 1. Get selected records
                     CurrPage.SetSelectionFilter(BillApp);
+
+                    hisintegrationSetupLine.Reset();
+                    hisintegrationSetupLine.SetRange(Type, hisintegrationSetupLine.Type::Settlement);
+                    if not hisintegrationSetupLine.FindFirst() then
+                        error('HIS Integration Setup is not configured for Settlement. Please configure it first.');
 
 
                     if not BillApp.FindSet() then
@@ -227,8 +234,8 @@ page 50218 "E3 Bill Application List"
                     MappingSetup.Get();
 
                     // Define your General Journal Template and Batch name here (adjust as needed)
-                    TemplateName := 'JV-BU11';
-                    BatchName := 'DEFAULT';
+                    TemplateName := hisintegrationSetupLine."General Journal Template Code";
+                    BatchName := hisintegrationSetupLine."General Journal Batch Code";
 
                     GenJnlBatch.Get(TemplateName, BatchName);
 
@@ -414,7 +421,7 @@ page 50218 "E3 Bill Application List"
         end;
     end;
     // Helper procedure to insert Gen. Journal Lines cleanly
-    local procedure CreateGenJnlLine(TemplateName: Code[10]; BatchName: Code[10]; var LineNo: Integer;
+    local procedure CreateGenJnlLine(TemplateName: Code[20]; BatchName: Code[20]; var LineNo: Integer;
         DocType: Enum "Gen. Journal Document Type"; DocNo: Code[50];
                      AccType: Enum "Gen. Journal Account Type";
                      AccNo: Code[20];
