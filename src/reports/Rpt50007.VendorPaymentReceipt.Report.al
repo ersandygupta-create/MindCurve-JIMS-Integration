@@ -57,6 +57,8 @@ report 50007 "E3 Vendor - Payment Advice"
                 {
                     //IncludeCaption = true;
                 }
+                column(VLEBankAccNo; "Vendor Ledger Entry"."E3 Bank Account No.") { }
+                column(VLEIFSCCode; "Vendor Ledger Entry"."E3 IFSC Code") { }
                 column(DocDate_VendLedgEntry; Format("Vendor Ledger Entry"."Document Date"))
                 {
                     //IncludeCaption = true;

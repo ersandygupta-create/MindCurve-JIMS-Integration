@@ -11,7 +11,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-09-08T06:58:36.5790563Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-09T12:03:37.1024693Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -516,7 +516,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!VenBankAccNo.Value</Value>
+                                  <Value>=Fields!BLERecipient_Bank_Account.Value</Value>
                                   <Style>
                                     <FontFamily>Segoe UI</FontFamily>
                                     <FontSize>8pt</FontSize>
@@ -546,15 +546,15 @@
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="VenIFSCCode">
-                          <rd:DefaultName>VenIFSCCode</rd:DefaultName>
+                        <Textbox Name="BLERecipient_Bank_IFSC_Code">
+                          <rd:DefaultName>BLERecipient_Bank_IFSC_Code</rd:DefaultName>
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>=Fields!VenIFSCCode.Value</Value>
+                                  <Value>=Fields!BLERecipient_Bank_IFSC_Code.Value</Value>
                                   <Style>
                                     <FontFamily>Segoe UI</FontFamily>
                                     <FontSize>8pt</FontSize>
@@ -1266,6 +1266,12 @@ End Function
         </Field>
         <Field Name="BankAccountName">
           <DataField>BankAccountName</DataField>
+        </Field>
+        <Field Name="BLERecipient_Bank_Account">
+          <DataField>BLERecipient_Bank_Account</DataField>
+        </Field>
+        <Field Name="BLERecipient_Bank_IFSC_Code">
+          <DataField>BLERecipient_Bank_IFSC_Code</DataField>
         </Field>
         <Field Name="ComBankAccNo">
           <DataField>ComBankAccNo</DataField>

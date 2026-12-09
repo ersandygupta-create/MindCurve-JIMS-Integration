@@ -19,6 +19,8 @@ report 50018 "Vendor Payment Report"
             }
             column(CompAddress; CompAddress) { }
             column(BankAccountName; BankAccountName) { }
+            column(BLERecipient_Bank_Account; "Recipient Bank Account") { }
+            column(BLERecipient_Bank_IFSC_Code; "Recipient Bank IFSC Code") { }
             column(ComBankAccNo; ComBankAccNo) { }
             column(CompPhoneNo; CompPhoneNo) { }
             column(CompEmail; CompEmail) { }

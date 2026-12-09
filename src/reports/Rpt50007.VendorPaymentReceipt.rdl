@@ -11,7 +11,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-06-29T09:05:03.1196112Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-09T12:09:11.4555844Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
@@ -3989,7 +3989,7 @@ First(Fields!TotalPayment.Value), 1)</Hidden>
                       </Style>
                     </TextRun>
                     <TextRun>
-                      <Value>=First(Fields!VenBankAccountNo.Value, "DataSet_Result")</Value>
+                      <Value>=First(Fields!VLEBankAccNo.Value, "DataSet_Result")</Value>
                       <Style>
                         <FontSize>8pt</FontSize>
                         <FontWeight>Normal</FontWeight>
@@ -4031,7 +4031,7 @@ First(Fields!TotalPayment.Value), 1)</Hidden>
                       </Style>
                     </TextRun>
                     <TextRun>
-                      <Value>=First(Fields!VenIFSCCode.Value, "DataSet_Result")</Value>
+                      <Value>=First(Fields!VLEIFSCCode.Value, "DataSet_Result")</Value>
                       <Style>
                         <FontSize>8pt</FontSize>
                         <FontWeight>Normal</FontWeight>
@@ -4349,6 +4349,12 @@ End Function</Code>
         </Field>
         <Field Name="VendNo_VendLedgEntry">
           <DataField>VendNo_VendLedgEntry</DataField>
+        </Field>
+        <Field Name="VLEBankAccNo">
+          <DataField>VLEBankAccNo</DataField>
+        </Field>
+        <Field Name="VLEIFSCCode">
+          <DataField>VLEIFSCCode</DataField>
         </Field>
         <Field Name="DocDate_VendLedgEntry">
           <DataField>DocDate_VendLedgEntry</DataField>

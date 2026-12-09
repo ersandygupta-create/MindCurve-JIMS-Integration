@@ -46,6 +46,7 @@ codeunit 50001 "E3 HIS Event Subscriber"
     local procedure InsertHISFieldVendLedgerEntries(GenJournalLine: Record "Gen. Journal Line"; var VendorLedgerEntry: Record "Vendor Ledger Entry");
     var
         Vendor: Record "vendor";
+        VendorBank: Record "Vendor Bank Account";
     begin
         VendorLedgerEntry."E3 Payment Terms Code" := GenJournalLine."Payment Terms Code";
         VendorLedgerEntry."Purchase Order No." := GenJournalLine."Purchase Order No.";
@@ -62,7 +63,18 @@ codeunit 50001 "E3 HIS Event Subscriber"
                 IF Vendor.Get(GenJournalLine."Bal. Account No.") then
                     VendorLedgerEntry."Vendor Name" := Vendor.Name;
         end;
+
+        if GenJournalLine."Recipient Bank Account" = '' then
+            exit;
+
+        if not VendorBank.Get(VendorLedgerEntry."Vendor No.", GenJournalLine."Recipient Bank Account") then
+            exit;
+
+        VendorLedgerEntry."E3 Bank Account No." := VendorBank."Bank Account No.";
+        VendorLedgerEntry."E3 IFSC Code" := VendorBank."E3 IFSC Code";
+        VendorLedgerEntry."E3 Branch" := VendorBank."Branch Name";
     end;
+
 
     [EventSubscriber(ObjectType::Table, Database::"Detailed CV Ledg. Entry Buffer", 'OnAfterCopyFromGenJnlLine', '', true, true)]
 
@@ -74,6 +86,9 @@ codeunit 50001 "E3 HIS Event Subscriber"
 
     [EventSubscriber(ObjectType::Table, Database::"Bank Account Ledger Entry", 'OnAfterCopyFromGenJnlLine', '', true, true)]
     local procedure InsertHISFieldBankLedgerEntries(GenJournalLine: Record "Gen. Journal Line"; var BankAccountLedgerEntry: Record "Bank Account Ledger Entry");
+    var
+        VendorBank: Record "Vendor Bank Account";
+        VendorNo: Code[20];
     begin
         BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."E3 UTR No.";
         BankAccountLedgerEntry."E3 Narration" := GenJournalLine."E3 Narration";
@@ -84,6 +99,25 @@ codeunit 50001 "E3 HIS Event Subscriber"
             if (GenJournalLine."E3 UTR No." <> '') then
                 BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."E3 UTR No.";
 
+        if GenJournalLine."Recipient Bank Account" = '' then
+            exit;
+
+        if GenJournalLine."Account Type" = GenJournalLine."Account Type"::Vendor then
+            VendorNo := GenJournalLine."Account No."
+        else
+            if GenJournalLine."Bal. Account Type" = GenJournalLine."Bal. Account Type"::Vendor then
+                VendorNo := GenJournalLine."Bal. Account No.";
+
+        if VendorNo = '' then
+            exit;
+
+        if not VendorBank.Get(VendorNo, GenJournalLine."Recipient Bank Account") then
+            exit;
+
+        BankAccountLedgerEntry."Recipient Bank Account" := VendorBank."Bank Account No.";
+        BankAccountLedgerEntry."Recipient Bank IFSC Code" := VendorBank."E3 IFSC Code";
+        BankAccountLedgerEntry."Recipient Bank Name" := VendorBank.Address;
+        BankAccountLedgerEntry."Recipient Branch Name" := VendorBank."Branch Name";
     end;
 
     [EventSubscriber(ObjectType::CodeUnit, codeUnit::"Purch.-Post", 'OnBeforePostPurchaseDoc', '', true, true)]

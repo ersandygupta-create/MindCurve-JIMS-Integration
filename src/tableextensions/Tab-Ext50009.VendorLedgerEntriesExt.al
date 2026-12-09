@@ -151,5 +151,10 @@ tableextension 50009 "E3 HIS Vendor Ledger Entry" extends "Vendor Ledger Entry"
             DataClassification = CustomerContent;
             Editable = false;
         }
+        field(50026; "Beneficiary Name"; Text[200])
+        {
+            caption = 'Beneficiary Name';
+            DataClassification = CustomerContent;
+        }
     }
 }
