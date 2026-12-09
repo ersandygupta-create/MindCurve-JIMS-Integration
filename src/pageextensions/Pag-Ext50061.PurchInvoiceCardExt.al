@@ -108,6 +108,13 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
                 ValidatePostingDate();
             end;
         }
+        modify(PurchaseStatistics)
+        {
+            trigger OnBeforeAction()
+            begin
+                ValidatePostingDate();
+            end;
+        }
         addbefore(Post)
         {
             action(CheckAdvance)
@@ -158,8 +165,8 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
 
         if Rec."Posting Date" = WorkDate() then
             exit;
-
-        Rec."Posting Date" := WorkDate();
+        if Rec."Bill Handling Invoice Created" then
+            Rec."Posting Date" := WorkDate();
         CurrPage.SaveRecord();
     end;
 

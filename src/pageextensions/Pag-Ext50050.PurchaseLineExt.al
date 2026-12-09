@@ -293,6 +293,7 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                 Promoted = true;
                 PromotedCategory = Process;
                 ToolTip = 'Short Close PO Line';
+                Visible = ShowShortClosePOLine;
                 trigger OnAction()
                 var
                     purchLine: Record "Purchase Line";
@@ -333,6 +334,7 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                 Promoted = true;
                 PromotedCategory = Process;
                 ToolTip = 'Cancel PO Line';
+                Visible = ShowShortClosePOLine;
                 trigger OnAction()
                 var
                     IndentLine: Record "E3 Indent Line";
@@ -1023,6 +1025,13 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
         CanEditLineFields: Boolean;
         PurchHeader: Record "Purchase Header";
         CanEdit: Boolean;
+        ShowShortClosePOLine: Boolean;
+
+    trigger OnOpenPage()
+    begin
+        if UserSetup.Get(UserId()) then
+            ShowShortClosePOLine := UserSetup."PO Cancel/Shortclose";
+    end;
 
     trigger OnAfterGetCurrRecord()
     begin

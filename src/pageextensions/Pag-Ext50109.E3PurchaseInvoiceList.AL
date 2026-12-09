@@ -60,6 +60,13 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                 ValidateCurrentInvoicePostingDate();
             end;
         }
+        modify(PurchaseStatistics)
+        {
+            trigger OnBeforeAction()
+            begin
+                ValidateCurrentInvoicePostingDate();
+            end;
+        }
         addafter(Action7)
         {
             action("Submit")
@@ -275,8 +282,8 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
 
         if Rec."Posting Date" = WorkDate() then
             exit;
-
-        Rec."Posting Date" := WorkDate();
+        if Rec."Bill Handling Invoice Created" then
+            Rec."Posting Date" := WorkDate();
         CurrPage.SaveRecord();
     end;
 

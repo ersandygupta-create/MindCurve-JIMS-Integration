@@ -339,5 +339,10 @@ tableextension 50027 "E3 Uset Setup Ext" extends "User Setup"
             Caption = 'Purchase VendorCode and Name Editable';
             DataClassification = CustomerContent;
         }
+        field(50065; "PO Cancel/Shortclose"; Boolean)
+        {
+            Caption = 'PO Cancel/Shortclose';
+            DataClassification = CustomerContent;
+        }
     }
 }

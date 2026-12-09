@@ -234,6 +234,11 @@ page 50206 "E3 Advanced User Control Setup"
                         ApplicationArea = All;
                         ToolTip = 'You do not have permission to Modify Purchase Order Line';
                     }
+                    field("PO Cancel/Shortclose"; Rec."PO Cancel/Shortclose")
+                    {
+                        ApplicationArea = All;
+                        ToolTip = 'You do not have permission to Cancel/Shortclose Purchase Order';
+                    }
                     field("Receive Finance"; Rec."Receive Finance")
                     {
                         ApplicationArea = All;

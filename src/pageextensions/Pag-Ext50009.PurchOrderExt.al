@@ -138,6 +138,7 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
                 Promoted = true;
                 PromotedCategory = Process;
                 ToolTip = 'Cancel Purchase Order from Indent.';
+                Visible = ShowShortClosePOLine;
 
                 trigger OnAction()
                 var
@@ -202,6 +203,7 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
                 Promoted = true;
                 PromotedCategory = Process;
                 ToolTip = 'Short close Purchase Order.';
+                Visible = ShowShortClosePOLine;
 
                 trigger OnAction()
                 var
@@ -234,6 +236,7 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
         UserSetup: Record "User Setup";
     begin
         UserSetup.Get(UserId());
+        ShowShortClosePOLine := UserSetup."PO Cancel/Shortclose";
 
         if not UserSetup."Purchase Order" then
             Error('You do not have permission to open Purchase Order.');
@@ -301,6 +304,7 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
     var
         CanEditCustomFields: Boolean;
         CanEditPurchaseVendor: Boolean;
+        ShowShortClosePOLine: Boolean;
 
 
     trigger OnAfterGetCurrRecord()
