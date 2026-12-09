@@ -1526,4 +1526,19 @@ codeunit 50001 "E3 HIS Event Subscriber"
                 PurchLine.Modify();
             until PurchLine.Next() = 0;
     end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Purch. Post Invoice Events",
+    'OnPostLedgerEntryOnBeforeGenJnlPostLine', '', false, false)]
+    local procedure SetVendorLedgerJIMSDueDate(
+    var GenJnlLine: Record "Gen. Journal Line";
+    var PurchHeader: Record "Purchase Header")
+    begin
+        if PurchHeader."Document Type" <> PurchHeader."Document Type"::Invoice then
+            exit;
+
+        if PurchHeader."JIMS Due Date" = 0D then
+            exit;
+
+        GenJnlLine."Due Date" := PurchHeader."JIMS Due Date";
+    end;
 }
