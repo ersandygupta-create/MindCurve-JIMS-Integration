@@ -1073,43 +1073,43 @@ pageextension 50003 "E3 HIS Business Manager RC" extends "Business Manager Role 
             group("3E Bank Pay Letter")
             {
                 Caption = 'Bank Pay Letter';
-                group("Payment Process")
-                {
-                    Caption = 'Payment Process';
+                // group("Payment Process")
+                // {
+                //     Caption = 'Payment Process';
 
-                    action("VLE Payment Entry Selection")
-                    {
-                        AccessByPermission = TableData "Vendor Ledger Entry" = IMD;
-                        ApplicationArea = Basic, Suite;
-                        Caption = 'Payment Entry Selection';
-                        Image = NewOrder;
-                        RunObject = Page "E3 Vendor Ledger Entries";
-                        RunPageMode = Create;
-                        ToolTip = 'Specify the Payment Entry Selection';
-                    }
-                    action("VLE Ready for Payment")
-                    {
-                        AccessByPermission = TableData "Vendor Ledger Entry" = IMD;
-                        ApplicationArea = Basic, Suite;
-                        Caption = 'Ready for Payment Process';
-                        Image = NewOrder;
-                        RunObject = Page "E3 VLE Ready for Payment";
-                        RunPageMode = Create;
-                        ToolTip = 'Specify the VLE Ready for Payment';
-                    }
-                    action("Bank Process Data")
-                    {
-                        AccessByPermission = TableData "E3 Bank Integration" = IMD;
-                        ApplicationArea = Basic, Suite;
-                        Caption = 'Bank Process Data';
-                        Image = NewOrder;
-                        RunObject = Page "E3 Exported BLE File";
-                        RunPageMode = Create;
-                        ToolTip = 'Specify the Exported BLE File';
-                    }
+                action("VLE Payment Entry Selection")
+                {
+                    AccessByPermission = TableData "Vendor Ledger Entry" = IMD;
+                    ApplicationArea = Basic, Suite;
+                    Caption = 'Payment Entry Selection';
+                    Image = NewOrder;
+                    RunObject = Page "E3 Vendor Ledger Entries";
+                    RunPageMode = Create;
+                    ToolTip = 'Specify the Payment Entry Selection';
+                }
+                action("VLE Ready for Payment")
+                {
+                    AccessByPermission = TableData "Vendor Ledger Entry" = IMD;
+                    ApplicationArea = Basic, Suite;
+                    Caption = 'Ready for Payment Process';
+                    Image = NewOrder;
+                    RunObject = Page "E3 VLE Ready for Payment";
+                    RunPageMode = Create;
+                    ToolTip = 'Specify the VLE Ready for Payment';
+                }
+                action("Bank Process Data")
+                {
+                    AccessByPermission = TableData "E3 Bank Integration" = IMD;
+                    ApplicationArea = Basic, Suite;
+                    Caption = 'Bank Process Data';
+                    Image = NewOrder;
+                    RunObject = Page "E3 Exported BLE File";
+                    RunPageMode = Create;
+                    ToolTip = 'Specify the Exported BLE File';
                 }
             }
         }
+
 
         // addbefore(Action39)
         // {

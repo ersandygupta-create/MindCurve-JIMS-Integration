@@ -288,6 +288,7 @@ page 50077 "Create Bank Payment"
         RecipientBankAccountCode: Code[20];
         HasVendorBankAccount: Boolean;
         BeneficiaryBankDetailsLbl: Label '%1 - %2#%3 IFSC#%4', Locked = true;
+        SameBankBeneficiaryDetailsLbl: Label '%1 - %2#%3', Locked = true;
         LastLineNo: Integer;
     begin
         PayingBankAccount.Get(BalAccountNo);
@@ -372,10 +373,18 @@ page 50077 "Create Bank Payment"
                     GenJnlLine."E3 IFSC Code", GenJnlLine.Amount);
 
                 if HasVendorBankAccount and (GenJnlLine."Beneficiary Name" <> '') then
-                    GenJnlLine."Beneficiary Name" := CopyStr(
-                        StrSubstNo(BeneficiaryBankDetailsLbl, GenJnlLine."Beneficiary Name",
-                            VendorBankAccount.Address, VendorBankAccount."Bank Account No.", VendorBankAccount."E3 IFSC Code"),
-                        1, MaxStrLen(GenJnlLine."Beneficiary Name"));
+                    if (StrLen(PayingBankAccount."IFSC Code") >= 4) and (StrLen(VendorBankAccount."E3 IFSC Code") >= 4) and
+                       (UpperCase(CopyStr(PayingBankAccount."IFSC Code", 1, 4)) = UpperCase(CopyStr(VendorBankAccount."E3 IFSC Code", 1, 4)))
+                    then
+                        GenJnlLine."Beneficiary Name" := CopyStr(
+                            StrSubstNo(SameBankBeneficiaryDetailsLbl, GenJnlLine."Beneficiary Name",
+                                VendorBankAccount.Address, VendorBankAccount."Bank Account No."),
+                            1, MaxStrLen(GenJnlLine."Beneficiary Name"))
+                    else
+                        GenJnlLine."Beneficiary Name" := CopyStr(
+                            StrSubstNo(BeneficiaryBankDetailsLbl, GenJnlLine."Beneficiary Name",
+                                VendorBankAccount.Address, VendorBankAccount."Bank Account No.", VendorBankAccount."E3 IFSC Code"),
+                            1, MaxStrLen(GenJnlLine."Beneficiary Name"));
 
                 //end;
 
