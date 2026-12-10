@@ -118,38 +118,7 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
         }
         modify("Recipient Bank Account")
         {
-            trigger OnAfterValidate()
-            var
-                PaymentVendor: Record Vendor;
-                VendorBankAccount: Record "Vendor Bank Account";
-                BeneficiaryFormatLbl: Label '%1 - %2#%3 IFSC#%4', Locked = true;
-            begin
-                if Rec."Account Type" <> Rec."Account Type"::Vendor then
-                    exit;
-
-                if Rec."Recipient Bank Account" = '' then begin
-                    Clear(Rec."E3 Bank Account No.");
-                    Clear(Rec."E3 IFSC Code");
-                    Clear(Rec."E3 Branch");
-                    CurrPage.Update(false);
-                    exit;
-                end;
-
-                if not PaymentVendor.Get(Rec."Account No.") then
-                    exit;
-
-                if not VendorBankAccount.Get(PaymentVendor."No.", Rec."Recipient Bank Account") then
-                    exit;
-
-                Rec."E3 Bank Account No." := VendorBankAccount."Bank Account No.";
-                Rec."E3 IFSC Code" := VendorBankAccount."E3 IFSC Code";
-                Rec."E3 Branch" := VendorBankAccount."Branch Name";
-                Rec."Beneficiary Name" := CopyStr(
-                    StrSubstNo(BeneficiaryFormatLbl, PaymentVendor."Beneficiary Name",
-                        VendorBankAccount.Address, Rec."E3 Bank Account No.", Rec."E3 IFSC Code"),
-                    1, MaxStrLen(Rec."Beneficiary Name"));
-                CurrPage.Update(false);
-            end;
+            Editable = IsEditable;
         }
         modify("Bal. Account No.")
         {

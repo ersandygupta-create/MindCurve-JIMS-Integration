@@ -286,6 +286,8 @@ page 50077 "Create Bank Payment"
         GenJournalTemplate: Record "Gen. Journal Template";
         GenJournalBatch: Record "Gen. Journal Batch";
         RecipientBankAccountCode: Code[20];
+        HasVendorBankAccount: Boolean;
+        BeneficiaryBankDetailsLbl: Label '%1 - %2#%3 IFSC#%4', Locked = true;
         LastLineNo: Integer;
     begin
         PayingBankAccount.Get(BalAccountNo);
@@ -359,7 +361,8 @@ page 50077 "Create Bank Payment"
                 if RecipientBankAccountCode = '' then
                     RecipientBankAccountCode := Vendor."Preferred Bank Account Code";
 
-                if VendorBankAccount.Get(Vendor."No.", RecipientBankAccountCode) then begin
+                HasVendorBankAccount := VendorBankAccount.Get(Vendor."No.", RecipientBankAccountCode);
+                if HasVendorBankAccount then begin
                     GenJnlLine."E3 Bank Account No." := VendorBankAccount."Bank Account No.";
                     GenJnlLine."E3 IFSC Code" := VendorBankAccount."E3 IFSC Code";
                 end;
@@ -367,6 +370,12 @@ page 50077 "Create Bank Payment"
                 GenJnlLine."Beneficiary Name" := FormatBeneficiaryName(
                     Vendor."Beneficiary Name", PayingBankAccount."IFSC Code",
                     GenJnlLine."E3 IFSC Code", GenJnlLine.Amount);
+
+                if HasVendorBankAccount and (GenJnlLine."Beneficiary Name" <> '') then
+                    GenJnlLine."Beneficiary Name" := CopyStr(
+                        StrSubstNo(BeneficiaryBankDetailsLbl, GenJnlLine."Beneficiary Name",
+                            VendorBankAccount.Address, VendorBankAccount."Bank Account No.", VendorBankAccount."E3 IFSC Code"),
+                        1, MaxStrLen(GenJnlLine."Beneficiary Name"));
 
                 //end;
 
