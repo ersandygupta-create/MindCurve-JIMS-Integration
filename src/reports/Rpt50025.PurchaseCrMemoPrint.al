@@ -1116,6 +1116,7 @@ report 50025 "Purchase Cr. Memo Print GST"
         TotalCaptionLbl: Label 'Total';
         ShiptoAddressCaptionLbl: Label 'Ship-to Address';
         InvDiscountAmtCaptionLbl: Label 'Invoice Discount Amount';
+        CompanyRegistrationLbl: Label 'Company Registration No.';
 
 
     procedure InitLogInteraction()
@@ -1208,6 +1209,7 @@ report 50025 "Purchase Cr. Memo Print GST"
     end;
 
     local procedure GetGSTAmount(
+        PurchCrMemoHdr: Record "Purch. Cr. Memo Hdr.";
         PurchCrMemoLine: Record "Purch. Cr. Memo Line")
     var
         DetailedGSTLedgerEntry: Record "Detailed GST Ledger Entry";
