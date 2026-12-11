@@ -5,7 +5,7 @@ codeunit 50001 "E3 HIS Event Subscriber"
     local procedure InsertHISFieldGLEntries(GenJournalLine: Record "Gen. Journal Line"; var GLEntry: Record "G/L Entry");
     begin
         GLEntry."E3 Narration" := GenJournalLine."E3 Narration";
-        GLEntry."E3 UTR No." := CopyStr(GenJournalLine."E3 UTR No.", 1, 35);
+        GLEntry."E3 UTR No." := GenJournalLine."E3 UTR No.";
         GLEntry."E3 HIS Module" := GenJournalLine."E3 HIS Module";
         GLEntry."E3 HIS Document Type" := GenJournalLine."E3 HIS Document Type";
         GLEntry."E3 Store Code" := GenJournalLine."E3 Store Code";
@@ -90,14 +90,14 @@ codeunit 50001 "E3 HIS Event Subscriber"
         VendorBank: Record "Vendor Bank Account";
         VendorNo: Code[20];
     begin
-        BankAccountLedgerEntry."E3 UTR No." := CopyStr(GenJournalLine."E3 UTR No.", 1, 35);
+        BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."E3 UTR No.";
         BankAccountLedgerEntry."E3 Narration" := GenJournalLine."E3 Narration";
         BankAccountLedgerEntry."Beneficiary Name" := GenJournalLine."Beneficiary Name";
         if (GenJournalLine."Cheque No." <> '') then
             BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."Cheque No."
         else
             if (GenJournalLine."E3 UTR No." <> '') then
-                BankAccountLedgerEntry."E3 UTR No." := CopyStr(GenJournalLine."E3 UTR No.", 1, 35);
+                BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."E3 UTR No.";
 
         if GenJournalLine."Recipient Bank Account" = '' then
             exit;
@@ -449,6 +449,7 @@ codeunit 50001 "E3 HIS Event Subscriber"
 
 
     local procedure UpdateSalesLineBatch(
+        SourceID: Text;
         TrackingSpecification: Record "Tracking Specification")
     var
         SalesLine: Record "Sales Line";
@@ -751,10 +752,9 @@ codeunit 50001 "E3 HIS Event Subscriber"
     local procedure UpdateItemStatusFromLastApprovalEntry(
     var ApprovalEntry: Record "Approval Entry")
     var
+        RecRef: RecordRef;
         Item: Record Item;
         LastApprovalEntry: Record "Approval Entry";
-        RecRef: RecordRef;
-
     begin
         if not RecRef.Get(ApprovalEntry."Record ID to Approve") then
             exit;
@@ -814,9 +814,8 @@ codeunit 50001 "E3 HIS Event Subscriber"
     local procedure UpdateItemStatusOnApprovalRejection(
         var ApprovalEntry: Record "Approval Entry")
     var
-
-        Item: Record Item;
         RecRef: RecordRef;
+        Item: Record Item;
     begin
         if not RecRef.Get(ApprovalEntry."Record ID to Approve") then
             exit;
