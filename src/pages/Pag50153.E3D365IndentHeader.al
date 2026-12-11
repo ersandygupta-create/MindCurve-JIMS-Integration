@@ -255,6 +255,7 @@ page 50153 "E3 Indent Card"
                 action(CancelApproval)
                 {
                     Caption = 'Cancel Approval Request';
+                    ToolTip = 'Cancel Approval Request';
                     ApplicationArea = All;
                     Image = CancelApprovalRequest;
                     Promoted = true;
@@ -300,7 +301,7 @@ page 50153 "E3 Indent Card"
             {
                 Caption = 'Approval Entries';
                 ApplicationArea = All;
-                Image = ApprovalEntries;
+                Image = Approval;
                 RunObject = Page "Approval Entries";
                 RunPageLink = "Document No." = FIELD("Document No.");
                 RunPageView = sorting("Document No.")
