@@ -20,7 +20,7 @@ pageextension 50106 "E3 Posted Sales Invoice Card" extends 132
             {
                 ApplicationArea = All;
                 Caption = 'Create Purchase Order';
-                Image = CreatePO;
+                Image = CreateDocument;
                 ToolTip = 'Create a Purchase Order based on this Sales Invoice.';
                 Promoted = true;
                 PromotedCategory = Process;

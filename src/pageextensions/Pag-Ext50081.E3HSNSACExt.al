@@ -19,10 +19,11 @@ pageextension 50081 "E3 HSN/SAC Ext" extends "HSN/SAC"
             {
                 ApplicationArea = All;
                 Caption = 'Syn HSN To Log';
-                Image = Send;
+                Image = Log;
                 Promoted = true;
                 PromotedCategory = Process;
                 PromotedIsBig = true;
+                ToolTip = 'Send the HSN/SAC data to log table.';
 
                 trigger OnAction()
                 var

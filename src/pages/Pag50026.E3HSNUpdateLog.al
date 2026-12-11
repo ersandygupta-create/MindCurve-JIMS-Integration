@@ -63,7 +63,7 @@ page 50026 "E3 HSN/SAC Update Log"
             {
                 ApplicationArea = Basic, Suite;
                 Caption = 'Syn to DB';
-                Image = Send;
+                Image = Log;
                 Promoted = true;
                 PromotedCategory = Process;
                 PromotedIsBig = true;

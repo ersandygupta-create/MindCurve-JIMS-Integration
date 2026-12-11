@@ -143,7 +143,6 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
                 trigger OnAction()
                 var
                     purchaseline: record "Purchase Line";
-                    ReleasePurchDoc: Codeunit "Release Purchase Document";
                     FullyReceivedLineExists: Boolean;
                     HasQuantityLine: Boolean;
                     AllQuantityLinesReceived: Boolean;
@@ -208,7 +207,6 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
                 trigger OnAction()
                 var
                     purchaseline: record "Purchase Line";
-                    ReleasePurchDoc: Codeunit "Release Purchase Document";
                 begin
                     // CheckPoStatus();
                     rec.TestField("Short Close Reason");
@@ -322,13 +320,13 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
         CanEditCustomFields := not (Rec.Status in [Rec.Status::"Pending Approval", Rec.Status::Released]);
     end;
 
-    local procedure CheckPoStatus()
+    // local procedure CheckPoStatus()
 
-    begin
+    // begin
 
-        if Rec.Status <> Rec.Status::Open then
-            Error('Purchase order should be open');
-    end;
+    //     if Rec.Status <> Rec.Status::Open then
+    //         Error('Purchase order should be open');
+    // end;
 
     trigger OnQueryClosePage(CloseAction: Action): Boolean
     var

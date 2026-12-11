@@ -46,7 +46,7 @@ page 50025 "E3 State Master Log"
             {
                 ApplicationArea = Basic, Suite;
                 Caption = 'Syn to DB';
-                Image = Send;
+                Image = Log;
                 Promoted = true;
                 PromotedCategory = Process;
                 PromotedIsBig = true;

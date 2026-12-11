@@ -145,7 +145,6 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                 ApplicationArea = All;
                 Caption = 'Fixed Asset Transfer';
                 SubPageLink = "Fixed Assets No" = field("No.");
-                ToolTip = 'Displays transfer records for this fixed asset.';
 
             }
         }

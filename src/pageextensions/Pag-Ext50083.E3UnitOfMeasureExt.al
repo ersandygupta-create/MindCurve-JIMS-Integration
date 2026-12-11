@@ -8,10 +8,11 @@ pageextension 50083 "E3 Unit Of Measure Ext" extends "Units of Measure"
             {
                 ApplicationArea = All;
                 Caption = 'Syn UOM To Log';
-                Image = Send;
+                Image = Log;
                 Promoted = true;
                 PromotedCategory = Process;
                 PromotedIsBig = true;
+                toolTip = 'Send the UOM data to log table.';
 
                 trigger OnAction()
                 var

@@ -104,17 +104,9 @@ page 50133 "E3 Gate Entry Outward List"
     {
         area(Processing)
         {
-            action(ActionName)
-            {
 
-                trigger OnAction()
-                begin
-
-                end;
-            }
         }
     }
 
-    var
-        myInt: Integer;
+
 }

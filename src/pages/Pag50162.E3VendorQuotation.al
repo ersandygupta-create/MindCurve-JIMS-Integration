@@ -242,6 +242,7 @@ page 50162 "E3 Vendor Quotation"
         {
             action("Split Qty")
             {
+                ToolTip = 'Split Qty';
                 Caption = 'Split Qty';
                 ApplicationArea = All;
                 Image = Split;
@@ -276,6 +277,7 @@ page 50162 "E3 Vendor Quotation"
             }
             action("Validate Purch Price")
             {
+                ToolTip = 'Validate Purch Price';
                 ApplicationArea = All;
                 Caption = 'Validate Purch Price';
                 Image = Price;

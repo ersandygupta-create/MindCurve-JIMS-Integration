@@ -1174,7 +1174,7 @@ pageextension 50003 "E3 HIS Business Manager RC" extends "Business Manager Role 
                 group(ApprovedIndent)
                 {
                     Caption = 'Approved Indent';
-                    Image = Approved;
+                    // Image = Approved;
                     action(ApprovedIndents)
                     {
                         Caption = 'System Approved Indent List';
@@ -1404,7 +1404,7 @@ pageextension 50003 "E3 HIS Business Manager RC" extends "Business Manager Role 
                 group(RCDetails)
                 {
                     Caption = 'Purchase Agreement';
-                    Image = Ratecontract;
+                    // Image = Ratecontract;
                     group(PurchaseAgreement)
                     {
                         Caption = 'Purchase Agreement Creation';

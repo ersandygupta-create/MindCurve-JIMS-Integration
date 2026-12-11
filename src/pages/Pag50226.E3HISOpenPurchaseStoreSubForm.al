@@ -217,9 +217,10 @@ page 50226 "E3 HIS Issue Indent Line"
         }
     }
     var
+        IndentHeader: Record "E3 Indent Header";
         IsLineEditable: Boolean;
         IsApprovedQtyEditable: Boolean;
-        IndentHeader: Record "E3 Indent Header";
+
 
     trigger OnOpenPage()
     begin

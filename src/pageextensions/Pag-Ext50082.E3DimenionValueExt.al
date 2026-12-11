@@ -19,7 +19,7 @@ pageextension 50082 "E3 Dimension Value Ext" extends "Dimension Values"
             {
                 ApplicationArea = All;
                 Caption = 'Syn Dept To Log';
-                Image = Send;
+                Image = Log;
                 Promoted = true;
                 PromotedCategory = Process;
                 PromotedIsBig = true;

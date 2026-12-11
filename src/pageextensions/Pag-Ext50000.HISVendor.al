@@ -30,6 +30,7 @@ pageextension 50000 "E3 HIS Vendor Card" extends "Vendor Card"
         {
             field("E3 HIS Code"; Rec."E3 HIS Code")
             {
+                tooltip = 'Specifies the value of the HIS Code field';
                 ApplicationArea = All;
                 Editable = false;
                 Style = StrongAccent;
@@ -37,6 +38,7 @@ pageextension 50000 "E3 HIS Vendor Card" extends "Vendor Card"
             }
             field("E3 MSME Type"; Rec."E3 MSME Type")
             {
+                tooltip = 'Specifies the value of the MSME Type field';
                 ApplicationArea = All;
                 Editable = true;
                 Style = StrongAccent;
@@ -52,6 +54,7 @@ pageextension 50000 "E3 HIS Vendor Card" extends "Vendor Card"
             }
             field("E3 Auto E-Mail"; Rec."E3 Auto E-Mail")
             {
+                tooltip = 'Specifies the value of the Auto E-Mail field';
                 ApplicationArea = All;
                 Style = StrongAccent;
                 StyleExpr = true;
@@ -131,8 +134,7 @@ pageextension 50000 "E3 HIS Vendor Card" extends "Vendor Card"
                 Image = Create;
                 Visible = AllowOrderAddressInsert;
                 trigger OnAction()
-                var
-                    myInt: Integer;
+
                 begin
                     GenerateOrderAddress(Rec);
                 end;
@@ -152,14 +154,17 @@ pageextension 50000 "E3 HIS Vendor Card" extends "Vendor Card"
         {
             action("Vendor NotePad Report")
             {
+                tooltip = 'Generate Vendor Payment Report in Notepad format.';
                 ApplicationArea = Basic, Suite;
+                image = Report;
                 Caption = 'Vendor Payment Report_N';
-                Image = xmlport;
+                //  Image = xmlport;
                 RunObject = xmlport "Vendor Payment Report_N";
                 RunPageMode = Edit;
             }
             action("Vendor Excel Report")
             {
+                tooltip = 'Generate Vendor Payment Report in Excel format.';
                 ApplicationArea = Basic, Suite;
                 Caption = 'Vendor Payment Report_Excel';
                 Image = Report;
@@ -301,11 +306,10 @@ pageextension 50000 "E3 HIS Vendor Card" extends "Vendor Card"
 
     var
         OrderAddress: Record "Order Address";
+        State: Record State;
         PurchPayable: Record "Purchases & Payables Setup";
         NoSeqMgmt: Codeunit "No. Series";
-        recVendor: Record Vendor;
-        recTDSEntry: Record "TDS Entry";
-        State: Record State;
+
         AllowOrderAddressInsert: Boolean;
 
 }

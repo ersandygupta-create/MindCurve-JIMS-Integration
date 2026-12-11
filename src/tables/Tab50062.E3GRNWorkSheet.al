@@ -695,13 +695,10 @@ table 50062 "E3 GRN Work Sheet"
         PurchLine: Record "Purchase Line";
         Item: Record Item;
         HSNSAC: Record "HSN/SAC";
-        DimensionValue: Record "Dimension Value";
-        GeneralLedgerSetup: Record "General Ledger Setup";
         ItemUOM: Record "Item Unit of Measure";
-        GSTPercentage: Decimal;
-        DepartmentValue: Record "Dimension Value";
         LocationRec: Record Location;
-        CompanyInformation: Record "Company Information";
+        GSTPercentage: Decimal;
+
         Vendor: Record Vendor;
         GrnWorksheet: Record "E3 GRN Work Sheet";
 

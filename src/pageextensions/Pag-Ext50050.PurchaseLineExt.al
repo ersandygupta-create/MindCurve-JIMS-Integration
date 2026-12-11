@@ -108,6 +108,7 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
             field("Short Close Qty"; Rec."Short Close Qty")
             {
                 ApplicationArea = All;
+                tooltip = 'Specifies the quantity that has been short closed for the purchase order line.';
             }
             field(totalShortCloseQty; Rec."Total Short Close Qty")
             {
@@ -155,6 +156,7 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
             {
                 ApplicationArea = All;
                 Editable = CanEdit;
+                tooltip = 'Specifies the quantity of the item per unit of measure.';
             }
             field(Scheme; Rec.Scheme)
             {
@@ -298,7 +300,6 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                 var
                     purchLine: Record "Purchase Line";
                     PurchHeader: Record "Purchase Header";
-                    ReleasePurchDoc: Codeunit "Release Purchase Document";
 
                 begin
                     //CheckPoStatus();
@@ -341,7 +342,6 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                     PurchaseHeader: Record "Purchase Header";
                     PurchaseLine: Record "Purchase Line";
                     CancelPOLines: Record "E3 Cancel PO Lines";
-                    ReleasePurchDoc: Codeunit "Release Purchase Document";
                 begin
                     PurchaseHeader.Get(Rec."Document Type", Rec."Document No.");
                     // if PurchaseHeader.Status = PurchaseHeader.Status::Released then
@@ -405,7 +405,6 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
                 var
                     PurchHeader: Record "Purchase Header";
                     IndentHeader: Record "E3 Indent Header";
-                    IndentLine: Record "E3 Indent Line";
                 begin
                     PurchHeader.SetRange("Document Type", rec."Document Type");
                     PurchHeader.SetRange("No.", rec."Document No.");
@@ -421,6 +420,7 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
             action("Validate Purch Price")
             {
                 ApplicationArea = All;
+                tooltip = 'Validate the purchase line price from the applicable RC Price based on Item Make Code.';
                 Caption = 'Validate Purch Price & Discount';
                 Image = Price;
                 Promoted = true;
@@ -428,7 +428,6 @@ pageextension 50050 "E3 HIS Purch. Order Subform" extends "Purchase Order Subfor
 
                 trigger OnAction()
                 var
-                    PurchLine: Record "Purchase Line";
                     PurchHeader: Record "Purchase Header";
                 begin
                     ValidatePurchasePrice();

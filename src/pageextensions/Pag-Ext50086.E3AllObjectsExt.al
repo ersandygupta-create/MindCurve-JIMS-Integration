@@ -8,7 +8,7 @@ pageextension 50086 "E3 All Objects Ext" extends "All Objects with Caption"
             {
                 ApplicationArea = All;
                 Caption = 'Indent Role Center';
-                Image = RoleCenter;
+                Image = WorkCenter;
                 ToolTip = 'Open the Indent Role Center.';
 
                 trigger OnAction()

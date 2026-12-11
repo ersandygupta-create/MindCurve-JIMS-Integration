@@ -6,9 +6,10 @@ pageextension 50079 "E3 State Ext" extends States
         {
             action("Send To Log")
             {
+                ToolTip = 'Send the state data to log table.';
                 ApplicationArea = All;
                 Caption = 'Syn To Log';
-                Image = Send;
+                Image = Log;
                 Promoted = true;
                 PromotedCategory = Process;
                 PromotedIsBig = true;
