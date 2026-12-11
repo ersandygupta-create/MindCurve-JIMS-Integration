@@ -6,7 +6,7 @@
             "request": "launch",
             "type": "al",
             "environmentType": "Sandbox",
-            "environmentName": "DUMMY_03-12",
+            "environmentName": "DUMMY_11-12",
            // "environmentName": "DUMMY_19-11",
             "startupObjectId": 22,
             "startupObjectType": "Page",
