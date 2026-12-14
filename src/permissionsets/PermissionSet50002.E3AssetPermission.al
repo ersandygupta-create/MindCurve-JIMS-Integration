@@ -15,14 +15,5 @@ permissionset 50002 "E3 Asset Management"
         page "E3 Asset Group Lines" = X,
         table "E3 Capitalization Line" = X,
         tabledata "E3 Capitalization Line" = RIMD,
-        page "E3 Capitalization Lines" = X,
-        table "E3 Category Type" = X,
-        tabledata "E3 Category Type" = RIMD,
-        page "E3 Category Type List" = X,
-        table "E3 Subcategory Type L1" = X,
-        tabledata "E3 Subcategory Type L1" = RIMD,
-        page "E3 Subcategory Type L1 List" = X,
-        table "E3 Manufacturer Type" = X,
-        tabledata "E3 Manufacturer Type" = RIMD,
-        page "E3 Manufacturer Type List" = X;
+        page "E3 Capitalization Lines" = X;
 }

@@ -196,63 +196,152 @@ table 50109 "E3 Capitalization Line"
             DataClassification = CustomerContent;
             TableRelation = "FA Location";
         }
-        field(37; "Category Type"; Code[20])
-        {
-            Caption = 'Category Type';
-            DataClassification = CustomerContent;
-            TableRelation = "E3 Category Type".Code;
-        }
-        field(38; "Subcategory Type Level1"; Code[20])
-        {
-            Caption = 'Subcategory Type Level1';
-            DataClassification = CustomerContent;
-            TableRelation = "E3 Subcategory Type L1".Code;
-        }
-        field(39; "Subcategory Type Level2"; Code[20])
-        {
-            Caption = 'Subcategory Type Level2';
-            DataClassification = CustomerContent;
-        }
-        field(40; "Manufacturer Code"; Code[20])
-        {
-            Caption = 'Manufacturer Code';
-            DataClassification = CustomerContent;
-            TableRelation = "E3 Manufacturer Type".Code;
-        }
-        field(41; "Criticality Type"; Enum "E3 Criticality Type")
+        field(38; "Criticality Type"; Enum "E3 Criticality Type")
         {
             Caption = 'Criticality Type';
             DataClassification = CustomerContent;
         }
-        field(42; "FA Class Code"; Code[10])
+        field(39; "FA Class Code"; Code[10])
         {
             Caption = 'FA Class Code';
             ToolTip = 'Specifies the class that the fixed asset belongs to.';
             TableRelation = "FA Class";
         }
-        field(43; "Depreciation Book Code"; Code[10])
+        field(40; "Depreciation Book Code"; Code[10])
         {
             Caption = 'Depreciation Book Code';
             ToolTip = 'Specifies the code for the depreciation book to which the line will be posted if you have selected Fixed Asset in the Type field for this line.';
             NotBlank = true;
             TableRelation = "Depreciation Book";
         }
-        field(44; "FA Posting Group"; Code[20])
+        field(41; "FA Posting Group"; Code[20])
         {
             Caption = 'FA Posting Group';
             ToolTip = 'Specifies which posting group is used for the depreciation book when posting fixed asset transactions.';
             TableRelation = "FA Posting Group";
         }
-        field(45; "Gen. Prod. Posting Group"; Code[10])
+        field(42; "Gen. Prod. Posting Group"; Code[10])
         {
             Caption = 'Gen. Prod. Posting Group';
             dataClassification = ToBeClassified;
             TableRelation = "Gen. Product Posting Group";
         }
-        field(46; "Depreciation Years"; Decimal)
+        field(43; "Depreciation Years"; Decimal)
         {
             Caption = 'Depreciation Years';
             MinValue = 0;
+        }
+        field(46; "Building Code"; Code[20])
+        {
+            Caption = 'Building Code';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Building Type".Code;
+
+            trigger OnValidate()
+            var
+                BuildingType: Record "E3 Building Type";
+            begin
+                Rec."Building Name" := '';
+
+                if Rec."Building Code" <> '' then
+                    if BuildingType.Get(Rec."Building Code") then
+                        Rec."Building Name" := BuildingType.Description;
+            end;
+        }
+        field(47; "Room/Ward No."; Code[20])
+        {
+            Caption = 'Room/Ward No.';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Room/Ward Type".Code;
+
+            trigger OnValidate()
+            var
+                RoomWardType: Record "E3 Room/Ward Type";
+            begin
+                Rec."Room/Ward Name" := '';
+
+                if Rec."Room/Ward No." <> '' then
+                    if RoomWardType.Get(Rec."Room/Ward No.") then
+                        Rec."Room/Ward Name" := RoomWardType.Description;
+            end;
+        }
+        field(48; "Custodian ID"; Code[20])
+        {
+            Caption = 'Custodian ID';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Custodian Type".Code;
+
+            trigger OnValidate()
+            var
+                CustodianType: Record "E3 Custodian Type";
+            begin
+                Rec."Custodian Name" := '';
+                Rec."Name (Head of Department)" := '';
+
+                if Rec."Custodian ID" <> '' then
+                    if CustodianType.Get(Rec."Custodian ID") then begin
+                        Rec."Custodian Name" := CustodianType."Name (Head of Department)";
+                        Rec."Name (Head of Department)" := CustodianType."Name (Head of Department)";
+                    end;
+            end;
+        }
+        field(49; "Custodian Name"; Text[100])
+        {
+            Caption = 'Custodian Name';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
+        field(50; "Name (Head of Department)"; Text[100])
+        {
+            Caption = 'Name (Head of Department)';
+            DataClassification = CustomerContent;
+        }
+        field(51; "Building Name"; Text[100])
+        {
+            Caption = 'Building Name';
+            DataClassification = CustomerContent;
+        }
+        field(52; "Room/Ward Name"; Text[100])
+        {
+            Caption = 'Room/Ward Name';
+            DataClassification = CustomerContent;
+        }
+        field(53; "Sub Location"; Text[100])
+        {
+            Caption = 'Sub Location';
+            DataClassification = CustomerContent;
+        }
+        field(54; "Assets Name"; Text[200])
+        {
+            Caption = 'Assets Name';
+            DataClassification = CustomerContent;
+        }
+        field(55; "Asset Item Group"; Code[20])
+        {
+            Caption = 'Asset Item Group';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Asset Item Group".Code;
+        }
+        field(56; "Asset Item Category"; Code[20])
+        {
+            Caption = 'Asset Item Category';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Asset Item Category".Code
+        where("Asset Item Group" = field("Asset Item Group"));
+        }
+        field(57; "Asset Item Name Group"; Code[20])
+        {
+            Caption = 'Asset Item Name Group';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Asset Item Name Group".Code
+        where("Asset Item Category" = field("Asset Item Category"));
+        }
+        field(58; "Asset Item Sub Group"; Code[20])
+        {
+            Caption = 'Asset Item Sub Group';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Asset Item Sub Group".Code
+        where("Asset Item Name Group" = field("Asset Item Name Group"));
         }
 
     }

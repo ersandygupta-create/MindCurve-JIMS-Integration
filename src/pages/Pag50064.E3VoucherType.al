@@ -68,6 +68,11 @@ page 50064 "E3 Voucher Types"
                     ApplicationArea = All;
                     ToolTip = 'Specifies a value of the Entry Type.';
                 }
+                field("Capex Order"; Rec."Capex Order")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies a value Capex Order';
+                }
                 field("Item Type"; Rec."Item Type")
                 {
                     ApplicationArea = All;

@@ -62,6 +62,12 @@ pageextension 50075 "E3 Purchase & Payable Ext" extends "Purchases & Payables Se
                 Caption = 'Allow Purchase Order Invoicing';
                 ToolTip = 'Specifies whether the user is allowed to invoice purchase orders.';
             }
+            field("Allow Purch. Return Invoicing"; Rec."Allow Purch. Return Invoicing")
+            {
+                ApplicationArea = All;
+                Caption = 'Allow Purchase Return Invoicing';
+                ToolTip = 'Specifies whether the user is allowed to invoice purchase orders.';
+            }
             field("Enable Advance Settlement"; Rec."Enable Advance Settlement")
             {
                 ApplicationArea = All;

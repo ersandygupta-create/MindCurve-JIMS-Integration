@@ -124,43 +124,6 @@ tableextension 50056 "E3 HIS Fixed Asset" extends "Fixed Asset"
                 where(
                     "Asset Item Name Group" = field("Asset Item Name Group"));
         }
-        field(50015; "Manufacturer Code"; Code[20])
-        {
-            Caption = 'Manufacturer Code';
-            DataClassification = CustomerContent;
-            tableRelation = "E3 Manufacturer Type".Code;
-        }
-        field(50016; "Criticality Type"; Enum "E3 Criticality Type")
-        {
-            Caption = 'Criticality Type';
-            DataClassification = CustomerContent;
-        }
-        field(50017; "Category Type"; Code[20])
-        {
-            Caption = 'Category Type';
-            DataClassification = CustomerContent;
-            TableRelation = "E3 Category Type".Code;
-        }
-        field(50018; "Subcategory Type Level1"; Code[20])
-        {
-            Caption = 'Subcategory Type Level1';
-            DataClassification = CustomerContent;
-            TableRelation = "E3 Subcategory Type L1".Code;
-        }
-        field(50019; "Subcategory Type Level2"; Code[20])
-        {
-            Caption = 'Subcategory Type Level2';
-            DataClassification = CustomerContent;
-        }
-        field(50020; "Nature Of Asset"; Enum E3NatureOfAsset)
-        {
-            Caption = 'Nature of Asset';
-        }
-        field(50021; Qty; Decimal)
-        {
-            Caption = 'Quantity';
-        }
-
     }
     trigger OnBeforeRename()
     begin

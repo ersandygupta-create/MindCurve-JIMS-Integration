@@ -367,6 +367,25 @@ tableextension 50005 "E3 HIS Purchase Header" extends "Purchase Header"
             Caption = 'JIMS Due Date';
             DataClassification = CustomerContent;
         }
+        field(81110; "Capex Order"; boolean)
+        {
+            Caption = 'Capex Order';
+            DataClassification = CustomerContent;
+            trigger OnValidate()
+            var
+                PurchaseLine: Record "Purchase Line";
+            begin
+                if ("Document Type" <> "Document Type"::Order) or not "Capex Order" then
+                    exit;
+
+                PurchaseLine.SetRange("Document Type", "Document Type");
+                PurchaseLine.SetRange("Document No.", "No.");
+                PurchaseLine.SetFilter(Type, '<>%1', PurchaseLine.Type::Item);
+                if PurchaseLine.FindFirst() then
+                    PurchaseLine.TestField(Type, PurchaseLine.Type::Item);
+            end;
+        }
+
     }
 
 

@@ -1381,6 +1381,8 @@ codeunit 50001 "E3 HIS Event Subscriber"
     begin
         if IsHandled then
             exit;
+        if PurchaseHeader."Document Type" <> PurchaseHeader."Document Type"::Order then
+            exit;
 
         PurchasesPayablesSetup.Get();
         if PurchasesPayablesSetup."Allow Purchase Order Invoicing" then
@@ -1409,8 +1411,11 @@ codeunit 50001 "E3 HIS Event Subscriber"
         if IsHandled then
             exit;
 
+        if PurchaseHeader."Document Type" <> PurchaseHeader."Document Type"::"Return Order" then
+            exit;
+
         PurchasesPayablesSetup.Get();
-        if PurchasesPayablesSetup."Allow Purchase Order Invoicing" then
+        if PurchasesPayablesSetup."Allow Purch. Return Invoicing" then
             exit;
 
         IsHandled := true;

@@ -75,6 +75,11 @@ tableextension 50067 "E3 Purchase & Payable Setup" extends "Purchases & Payables
             Caption = 'Allow Purchase Order Invoicing';
             DataClassification = CustomerContent;
         }
+        field(50013; "Allow Purch. Return Invoicing"; Boolean)
+        {
+            Caption = 'Allow Purchase Return Invoicing';
+            DataClassification = CustomerContent;
+        }
     }
 
     keys

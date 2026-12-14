@@ -193,35 +193,77 @@ page 50280 "E3 Capitalization Lines"
                     Caption = 'FA Location Code';
                     ToolTip = 'Specifies the location where the fixed asset is located.';
                 }
-                field("Category Type"; Rec."Category Type")
-                {
-                    ApplicationArea = All;
-                    Caption = 'Category Type';
-                    ToolTip = 'Specifies the category type of the fixed asset.';
-                }
-                field("Subcategory Type Level1"; Rec."Subcategory Type Level1")
-                {
-                    ApplicationArea = All;
-                    Caption = 'Subcategory Type Level 1';
-                    ToolTip = 'Specifies the first-level subcategory of the fixed asset.';
-                }
-                field("Subcategory Type Level2"; Rec."Subcategory Type Level2")
-                {
-                    ApplicationArea = All;
-                    Caption = 'Subcategory Type Level 2';
-                    ToolTip = 'Specifies the second-level subcategory of the fixed asset.';
-                }
-                field("Manufacturer Code"; Rec."Manufacturer Code")
-                {
-                    ApplicationArea = All;
-                    Caption = 'Manufacturer Code';
-                    ToolTip = 'Specifies the manufacturer of the fixed asset.';
-                }
                 field("Criticality Type"; Rec."Criticality Type")
                 {
                     ApplicationArea = All;
                     Caption = 'Criticality Type';
                     ToolTip = 'Specifies the criticality type of the fixed asset.';
+                }
+                field("Building Code"; Rec."Building Code")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the building code.';
+                }
+                field("Building Name"; Rec."Building Name")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the building name.';
+                }
+                field("Room/Ward No."; Rec."Room/Ward No.")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the room or ward number.';
+                }
+                field("Room/Ward Name"; Rec."Room/Ward Name")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the room or ward name.';
+                }
+                field("Custodian ID"; Rec."Custodian ID")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the custodian ID.';
+                }
+                field("Custodian Name"; Rec."Custodian Name")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the custodian name.';
+                    Editable = false;
+                }
+                field("Name (Head of Department)"; Rec."Name (Head of Department)")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the name of the head of department.';
+                }
+                field("Sub Location"; Rec."Sub Location")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the sub location of the fixed asset.';
+                }
+                field("Assets Name"; Rec."Assets Name")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset name.';
+                }
+                field("Asset Item Group"; Rec."Asset Item Group")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset item group.';
+                }
+                field("Asset Item Category"; Rec."Asset Item Category")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset item category.';
+                }
+                field("Asset Item Name Group"; Rec."Asset Item Name Group")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset item name group.';
+                }
+                field("Asset Item Sub Group"; Rec."Asset Item Sub Group")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset item sub group.';
                 }
             }
         }

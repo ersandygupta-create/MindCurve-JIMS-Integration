@@ -163,6 +163,12 @@ table 50055 "E3 Voucher Type"
             DataClassification = CustomerContent;
             TableRelation = "No. Series".Code;
         }
+        field(26; "Capex Order"; boolean)
+        {
+            Caption = 'Capex Order';
+            DataClassification = CustomerContent;
+        }
+
     }
 
     keys
