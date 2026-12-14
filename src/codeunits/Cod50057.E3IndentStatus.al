@@ -22,7 +22,8 @@ codeunit 50057 "E3 Indent Status Mgmt."
 
         if IndentLineToProcess.FindSet(true) then
             repeat
-                if (DelChr(IndentLineToProcess.Remarks, '=', ' ') <> '') and
+                if (DelChr(IndentLineToProcess.Remarks, '=', ' ') <> '')
+                and IsPurchaseOrderReleased(IndentLineToProcess) and
                    (not ShouldSkipFreeQtyLine(IndentLineToProcess))
                 then begin
                     ClearLastError();
@@ -84,6 +85,7 @@ codeunit 50057 "E3 Indent Status Mgmt."
             repeat
                 // Do not include blank or space-only remarks.
                 if (DelChr(IndentLine.Remarks, '=', ' ') <> '') and
+                   IsPurchaseOrderReleased(IndentLine) and
                    (not ShouldSkipFreeQtyLine(IndentLine))
                 then begin
                     Clear(ItemObj);
@@ -396,6 +398,25 @@ codeunit 50057 "E3 Indent Status Mgmt."
             until IndentLine2.Next() = 0;
 
         exit(RejectQty);
+    end;
+
+    local procedure IsPurchaseOrderReleased(
+        IndentLine: Record "E3 Indent Line"): Boolean
+    var
+        PurchaseHeader: Record "Purchase Header";
+    begin
+        if not IndentLine."PO Created" then
+            exit(false);
+
+        if IndentLine."Purchase Order No." = '' then
+            exit(false);
+
+        if not PurchaseHeader.Get(
+            PurchaseHeader."Document Type"::Order,
+            IndentLine."Purchase Order No.") then
+            exit(false);
+
+        exit(PurchaseHeader.Status = PurchaseHeader.Status::Released);
     end;
 
 }

@@ -21,9 +21,10 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
 
         if IndentLineToProcess.FindSet(true) then
             repeat
-                ClearLastError();
-
-                SendIndentLineSODetails(IndentLineToProcess);
+                if IsSalesOrderReleased(IndentLineToProcess) then begin
+                    ClearLastError();
+                    SendIndentLineSODetails(IndentLineToProcess);
+                end;
 
             until IndentLineToProcess.Next() = 0;
     end;
@@ -65,6 +66,9 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
         if not E3APISetup."Indent Status API Enabled" then
             exit(false);
 
+        if not IsSalesOrderReleased(IndentLineUpdateLog) then
+            exit(false);
+
         E3APISetup.TestField("Indent Status API");
 
         Clear(ItemArray);
@@ -78,7 +82,7 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
 
         if IndentLine.FindSet() then
             repeat
-                if IndentLine."SNo." <> 0 then begin
+                if (IndentLine."SNo." <> 0) and IsSalesOrderReleased(IndentLine) then begin
                     Clear(ItemObj);
 
                     EntryNoText := Format(IndentLine."Entry No.");
@@ -198,7 +202,7 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
 
                         if IndentLineToMarkSent.FindSet(true) then
                             repeat
-                                if IndentLineToMarkSent."SNo." <> 0 then begin
+                                if (IndentLineToMarkSent."SNo." <> 0) and IsSalesOrderReleased(IndentLineToMarkSent) then begin
                                     IndentLineToMarkSent.IsSent := true;
                                     IndentLineToMarkSent.Response :=
                                         CopyStr(
@@ -233,5 +237,20 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
         end;
     end;
 
+    local procedure IsSalesOrderReleased(IndentLine: Record "E3 Indent Line"): Boolean
+    var
+        SalesHeader: Record "Sales Header";
+    begin
+        if not IndentLine."SO Created" then
+            exit(false);
+
+        if IndentLine."Sales Order No." = '' then
+            exit(false);
+
+        if not SalesHeader.Get(SalesHeader."Document Type"::Order, IndentLine."Sales Order No.") then
+            exit(false);
+
+        exit(SalesHeader.Status = SalesHeader.Status::Released);
+    end;
 
 }
