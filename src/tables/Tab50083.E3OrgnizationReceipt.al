@@ -106,7 +106,7 @@ table 50083 "E3 Organization Receipt"
             ValidateTableRelation = false;
             DataClassification = CustomerContent;
         }
-        field(10; "Instrument No."; Code[200])
+        field(10; "Instrument No."; Code[35])
         {
             Caption = 'Instrument No.';
             DataClassification = CustomerContent;
@@ -180,6 +180,11 @@ table 50083 "E3 Organization Receipt"
         }
         field(22; "Selected Customer CodeCode"; code[20])
         {
+            DataClassification = CustomerContent;
+        }
+        field(23; Remarks; Text[200])
+        {
+            Caption = 'Remarks';
             DataClassification = CustomerContent;
         }
     }

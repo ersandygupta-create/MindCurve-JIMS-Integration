@@ -73,12 +73,19 @@ page 50216 "E3 Organization Receipt"
                 field("Instrument No."; Rec."Instrument No.")
                 {
                     ApplicationArea = All;
+                    Caption = 'UTR No.';
                     ToolTip = 'Specifies the instrument number.';
                 }
                 field("Instrument Date"; Rec."Instrument Date")
                 {
                     ApplicationArea = All;
+                    Caption = 'UTR Date';
                     ToolTip = 'Specifies the instrument date.';
+                }
+                field(Remarks; Rec.Remarks)
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies a value Remark/Comment';
                 }
             }
             part(AllocationReceipt; "E3 Allocation Receipt List")

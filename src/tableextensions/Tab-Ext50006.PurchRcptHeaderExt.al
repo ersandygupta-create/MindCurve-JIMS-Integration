@@ -85,6 +85,13 @@ tableextension 50006 "E3 HIS Purch. Rcpt. Header" extends "Purch. Rcpt. Header"
             Caption = 'Vendor Invoice No';
             DataClassification = ToBeClassified;
         }
+        field(70004; "Capitalization Lines Created"; Boolean)
+        {
+            Caption = 'Capitalization Lines Created';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
+
         field(50007; "Purchase Narration"; Text[160])
         {
             Caption = 'Purchase Narration';

@@ -1070,6 +1070,30 @@ pageextension 50003 "E3 HIS Business Manager RC" extends "Business Manager Role 
         }
         addbefore(Action39)
         {
+            group("E3 Asset Management")
+            {
+                Caption = 'Asset Management';
+
+                action("E3 Open Asset Groups")
+                {
+                    AccessByPermission = tabledata "E3 Asset Group Header" = R;
+                    ApplicationArea = All;
+                    Caption = 'Asset Groups';
+                    RunObject = page "E3 Asset Group List";
+                    ToolTip = 'Open the list of asset groups.';
+                }
+                action("E3 Open Capitalization Lines")
+                {
+                    AccessByPermission = tabledata "E3 Capitalization Line" = R;
+                    ApplicationArea = All;
+                    Caption = 'Capitalization Lines';
+                    RunObject = page "E3 Capitalization Lines";
+                    ToolTip = 'Open the list of capitalization lines.';
+                }
+            }
+        }
+        addbefore(Action39)
+        {
             group("3E Bank Pay Letter")
             {
                 Caption = 'Bank Pay Letter';

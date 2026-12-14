@@ -22,6 +22,12 @@ pageextension 50065 "Posted Pur Receipt List Ext" extends "Posted Purchase Recei
                 ApplicationArea = all;
                 ToolTip = 'Purchase Invoice Created';
             }
+            field("Capitalization Lines Created"; Rec."Capitalization Lines Created")
+            {
+                ApplicationArea = All;
+                ToolTip = 'Shows whether capitalization lines have been created for this posted receipt.';
+            }
+
         }
 
     }

@@ -91,13 +91,13 @@ codeunit 50001 "E3 HIS Event Subscriber"
         VendorNo: Code[20];
     begin
         BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."E3 UTR No.";
+        BankAccountLedgerEntry."E3 Narration" := CopyStr(GenJournalLine."E3 Narration", 1, 150);
         BankAccountLedgerEntry."E3 Narration" := GenJournalLine."E3 Narration";
         BankAccountLedgerEntry."Beneficiary Name" := GenJournalLine."Beneficiary Name";
         if (GenJournalLine."Cheque No." <> '') then
-            BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."Cheque No."
-        else
-            if (GenJournalLine."E3 UTR No." <> '') then
-                BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."E3 UTR No.";
+            BankAccountLedgerEntry."Cheque No." := CopyStr(GenJournalLine."Cheque No.", 1, 10);
+        if (GenJournalLine."E3 UTR No." <> '') then
+            BankAccountLedgerEntry."E3 UTR No." := GenJournalLine."E3 UTR No.";
 
         if GenJournalLine."Recipient Bank Account" = '' then
             exit;

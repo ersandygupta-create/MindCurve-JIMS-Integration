@@ -73,13 +73,20 @@ page 50256 "E3 Posted Organization Receipt"
                 {
                     ApplicationArea = All;
                     Editable = not Rec.IsCreated;
+                    Caption = 'UTR No.';
                     ToolTip = 'Specifies the instrument number.';
                 }
                 field("Instrument Date"; Rec."Instrument Date")
                 {
                     ApplicationArea = All;
                     Editable = not Rec.IsCreated;
+                    Caption = 'UTR Date';
                     ToolTip = 'Specifies the instrument date.';
+                }
+                field(Remarks; Rec.Remarks)
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies a value Remarks';
                 }
                 field("Allocation Amount"; Rec."Allocation Amount")
                 {

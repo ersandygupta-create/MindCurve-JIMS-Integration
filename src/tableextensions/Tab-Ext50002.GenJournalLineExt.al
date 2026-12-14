@@ -2,7 +2,7 @@ tableextension 50002 "E3 Gen. Journal Line Exts" extends "Gen. Journal Line"
 {
     fields
     {
-        field(50000; "E3 UTR No."; Code[200])
+        field(50000; "E3 UTR No."; Code[35])
         {
             Caption = 'UTR No.';
             DataClassification = CustomerContent;

@@ -56,6 +56,7 @@ codeunit 50049 "E3 Settlement Process Mgmt."
                 GenJournalLine.Validate("E3 UTR No.", OrgnizationReceipt."Instrument No.");
 
                 GenJournalLine.VALIDATE(Amount, -1 * OrgnizationReceipt."Received Amount");
+                GenJournalLine.Validate("E3 UTR No.", OrgnizationReceipt."Instrument No.");
                 GenJournalLine.VALIDATE("Cheque Date", OrgnizationReceipt."Instrument Date");
                 GenJournalLine.VALIDATE("Cheque No.", COPYSTR(OrgnizationReceipt."Instrument No.", 1, 10));
                 GenJournalLine.validate("Bal. Account Type", OrgnizationReceipt."Bal. Account Type");
@@ -69,7 +70,7 @@ codeunit 50049 "E3 Settlement Process Mgmt."
                     GenJournalLine.VALIDATE("Shortcut Dimension 2 Code", (OrgnizationReceipt."Shortcut Dimension 2 Code"));
                 Evaluate(HisDocumentType, Format(OrgnizationReceipt."HIS Document Type"));
                 GenJournalLine.VALIDATE("E3 HIS Document Type", HisDocumentType);
-
+                GenJournalLine."E3 Narration" := CopyStr(OrgnizationReceipt.Remarks, 1, 150);
                 GenJournalLine.INSERT();
 
                 OrgnizationReceipt."Created By" := USERID;
@@ -133,6 +134,7 @@ codeunit 50049 "E3 Settlement Process Mgmt."
                 GenJournalLine.Validate("E3 UTR No.", OrgnizationReceipt."Instrument No.");
 
                 GenJournalLine.VALIDATE(Amount, -1 * OrgnizationReceipt."Received Amount");
+                GenJournalLine.Validate("E3 UTR No.", OrgnizationReceipt."Instrument No.");
                 GenJournalLine.VALIDATE("Cheque Date", OrgnizationReceipt."Instrument Date");
                 GenJournalLine.VALIDATE("Cheque No.", COPYSTR(OrgnizationReceipt."Instrument No.", 1, 10));
                 GenJournalLine.validate("Bal. Account Type", OrgnizationReceipt."Bal. Account Type");
@@ -146,6 +148,7 @@ codeunit 50049 "E3 Settlement Process Mgmt."
                     GenJournalLine.VALIDATE("Shortcut Dimension 2 Code", (OrgnizationReceipt."Shortcut Dimension 2 Code"));
                 Evaluate(HisDocumentType, Format(OrgnizationReceipt."HIS Document Type"));
                 GenJournalLine.VALIDATE("E3 HIS Document Type", HisDocumentType);
+                GenJournalLine."E3 Narration" := CopyStr(OrgnizationReceipt.Remarks, 1, 150);
 
                 GenJournalLine.INSERT();
 
