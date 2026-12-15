@@ -216,7 +216,7 @@ page 50243 "E3 Pharmacy Sales Card"
         {
             action(CreateSalesInvoice)
             {
-                Caption = 'Create Sales Invoice';
+                Caption = 'Create Sales Invoice / Credit Memo';
                 ApplicationArea = All;
                 Image = NewDocument;
                 Visible = IsPageEditable;
@@ -227,17 +227,23 @@ page 50243 "E3 Pharmacy Sales Card"
                 trigger OnAction()
                 var
                     PharmacySalesPosting: Codeunit "E3 Pharmacy Sales Posting";
+                    SalesDocumentName: Text;
                 begin
                     Rec.TestField("Document Number");
+                    if Rec."Entry Type" = Rec."Entry Type"::"Credit Memo" then
+                        SalesDocumentName := 'Sales Credit Memo'
+                    else
+                        SalesDocumentName := 'Sales Invoice';
 
                     if Rec."Is Created" then
                         Error(
-                            'Sales Invoice has already been created for Document No. %1.',
+                            '%1 has already been created for Document No. %2.', SalesDocumentName,
                             Rec."Document Number");
 
                     if not Confirm(
-                        'Do you want to create a Sales Invoice for Document No. %1?',
+                        'Do you want to create a %1 for Document No. %2?',
                         false,
+                        SalesDocumentName,
                         Rec."Document Number")
                     then
                         exit;

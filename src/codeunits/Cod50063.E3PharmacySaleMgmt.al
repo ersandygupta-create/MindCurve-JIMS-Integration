@@ -8,6 +8,7 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
         tabledata "Sales Header" = rimd,
         tabledata "Sales Line" = rimd,
         tabledata "Sales Invoice Header" = r,
+        tabledata "Sales Cr.Memo Header" = r,
         tabledata "Reservation Entry" = rimd;
 
     trigger OnRun()
@@ -66,7 +67,6 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
     var
         PharmacySaleHeader: Record "E3 Pharmacy Sale Header";
         SalesHeader: Record "Sales Header";
-        SalesInvoiceHeader: Record "Sales Invoice Header";
         ErrorDescription: Text;
     begin
         // Lock and re-read the source header to avoid
@@ -86,10 +86,8 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
             exit;
 
         // FIRST CHECK: Has the invoice already been posted?
-        SalesInvoiceHeader.Reset();
-        SalesInvoiceHeader.SetRange("No.", DocumentNo);
 
-        if SalesInvoiceHeader.FindFirst() then begin
+        if IsSalesDocumentPosted(EntryType, DocumentNo) then begin
             // Invoice is already posted.
             // Update source status and do not post again.
             PharmacySaleHeader."Is Created" := true;
@@ -101,7 +99,7 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
         // Check whether an unposted invoice already exists.
         // Do not create a duplicate or delete an existing invoice.
         SalesHeader.Reset();
-        SalesHeader.SetRange("Document Type", SalesHeader."Document Type"::Invoice);
+        SalesHeader.SetRange("Document Type", GetSalesDocumentType(EntryType));
         SalesHeader.SetRange("No.", DocumentNo);
 
         if SalesHeader.FindFirst() then begin
@@ -110,8 +108,8 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
                 DocumentType,
                 DocumentNo,
                 StrSubstNo(
-                    'Unposted Sales Invoice %1 already exists. Please verify or remove the existing invoice before retrying.',
-                    DocumentNo));
+                    'Unposted %1 %2 already exists. Please verify or remove the existing document before retrying.',
+                    GetSalesDocumentCaption(EntryType), DocumentNo));
             exit;
         end;
 
@@ -130,10 +128,8 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
             DocumentNo)
         then begin
             // Confirm that invoice is actually posted.
-            SalesInvoiceHeader.Reset();
-            SalesInvoiceHeader.SetRange("No.", DocumentNo);
 
-            if SalesInvoiceHeader.FindFirst() then
+            if IsSalesDocumentPosted(EntryType, DocumentNo) then
                 UpdatePharmacySaleStatus(
                     EntryType,
                     DocumentType,
@@ -142,13 +138,13 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
                     '')
             else begin
                 // Posting did not produce a posted invoice.
-                CleanupIncompleteSalesInvoice(DocumentNo);
+                CleanupIncompleteSalesInvoice(EntryType, DocumentNo);
 
                 UpdatePharmacySaleError(
                     EntryType,
                     DocumentType,
                     DocumentNo,
-                    'Sales Invoice posting could not be verified.');
+                    StrSubstNo('%1 posting could not be verified.', GetSalesDocumentCaption(EntryType)));
             end;
 
         end else begin
@@ -156,10 +152,8 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
 
             // Check again because posting may have completed
             // even if a later operation raised an error.
-            SalesInvoiceHeader.Reset();
-            SalesInvoiceHeader.SetRange("No.", DocumentNo);
 
-            if SalesInvoiceHeader.FindFirst() then begin
+            if IsSalesDocumentPosted(EntryType, DocumentNo) then begin
                 // Already posted. Never retry posting.
                 UpdatePharmacySaleStatus(
                     EntryType,
@@ -170,7 +164,7 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
             end else begin
                 // Remove only the incomplete invoice created
                 // by this processing attempt.
-                CleanupIncompleteSalesInvoice(DocumentNo);
+                CleanupIncompleteSalesInvoice(EntryType, DocumentNo);
 
                 // Keep Is Created = FALSE and save error.
                 UpdatePharmacySaleError(
@@ -198,7 +192,6 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
     var
         SalesHeader: Record "Sales Header";
         SalesLine: Record "Sales Line";
-        SalesInvoiceHeader: Record "Sales Invoice Header";
         PharmacySaleHeader: Record "E3 Pharmacy Sale Header";
         PharmacySaleLine: Record "E3 Pharmacy Sale Lines";
         PharmacySaleSetup: Record "E3 Pharmacy Sale Setup";
@@ -227,10 +220,8 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
         InvoiceNo := PharmacySaleHeader."Document Number";
 
         // Duplicate posting protection.
-        SalesInvoiceHeader.Reset();
-        SalesInvoiceHeader.SetRange("No.", InvoiceNo);
 
-        if SalesInvoiceHeader.FindFirst() then begin
+        if IsSalesDocumentPosted(EntryType, InvoiceNo) then begin
             UpdatePharmacySaleStatus(
                 EntryType,
                 DocumentType,
@@ -242,13 +233,13 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
 
         // Do not create another unposted invoice.
         SalesHeader.Reset();
-        SalesHeader.SetRange("Document Type", SalesHeader."Document Type"::Invoice);
+        SalesHeader.SetRange("Document Type", GetSalesDocumentType(EntryType));
         SalesHeader.SetRange("No.", InvoiceNo);
 
         if SalesHeader.FindFirst() then
             Error(
-                'Unposted Sales Invoice %1 already exists.',
-                InvoiceNo);
+                'Unposted %1 %2 already exists.',
+                GetSalesDocumentCaption(EntryType), InvoiceNo);
 
         // Find Customer from E3 Pharmacy Sale Setup.
         PharmacySaleSetup.Reset();
@@ -280,7 +271,7 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
             PharmacySaleLine.TestField("D365 Item Code");
             PharmacySaleLine.TestField("D365 Unit Code");
 
-            if PharmacySaleLine.Quantity <= 0 then
+            if PharmacySaleLine.Quantity = 0 then
                 Error(
                     'Quantity must be greater than zero on line %1. Document No. %2.',
                     PharmacySaleLine."Line Number",
@@ -294,9 +285,11 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
 
         // Create Sales Invoice Header.
         SalesHeader.Init();
-        SalesHeader.Validate("Document Type", SalesHeader."Document Type"::Invoice);
+        SalesHeader.Validate("Document Type", GetSalesDocumentType(EntryType));
         SalesHeader."No." := InvoiceNo;
         SalesHeader.Insert(true);
+        if SalesHeader."Document Type" = SalesHeader."Document Type"::"Credit Memo" then
+            SalesHeader."Posting No." := InvoiceNo;
 
         // Assign Customer.
         SalesHeader.Validate("Sell-to Customer No.", PharmacySaleSetup."Account No.");
@@ -322,7 +315,7 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
                     PharmacySaleHeader."Bill No.",
                     1,
                     MaxStrLen(SalesHeader."External Document No.")));
-        SalesHeader."Pharmacy Amount" := PharmacySaleHeader."OH Amt Net";
+        SalesHeader."Pharmacy Amount" := GetSalesValue(EntryType, PharmacySaleHeader."OH Amt Net");
         SalesHeader."Pharmacy Integration" := true;
         SalesHeader.Validate("Invoice Type", PharmacySaleSetup."Invoice Type");
 
@@ -355,29 +348,29 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
             SalesLine.Validate(Type, SalesLine.Type::Item);
             SalesLine.Validate("No.", PharmacySaleLine."D365 Item Code");
             SalesLine.Validate("Unit of Measure Code", PharmacySaleLine."D365 Unit Code");
-            SalesLine.Validate(Quantity, PharmacySaleLine.Quantity);
+            SalesLine.Validate(Quantity, Abs(PharmacySaleLine.Quantity));
             if PharmacySaleLine.Quantity = 0 then
                 Error(
                     'Quantity cannot be zero on line %1.',
                     PharmacySaleLine."Line Number");
 
             SalesLine.Validate("Price Inclusive of Tax", PharmacySaleSetup."Price Inclusive of Tax");
-            SalesLine.Validate("Unit Price Incl. of Tax", PharmacySaleLine."OH Amt Gross" / PharmacySaleLine.Quantity);
+            SalesLine.Validate("Unit Price Incl. of Tax", GetSalesValue(EntryType, PharmacySaleLine."OH Amt Gross") / Abs(PharmacySaleLine.Quantity));
             SalesLine.Validate(Exempted, PharmacySaleSetup.Exempted);
-            SalesLine.Validate("Unit Price", PharmacySaleLine."OH Amt Gross" / PharmacySaleLine.Quantity);
+            SalesLine.Validate("Unit Price", GetSalesValue(EntryType, PharmacySaleLine."OH Amt Gross") / Abs(PharmacySaleLine.Quantity));
 
             if PharmacySaleLine."Business Unit" <> '' then
                 SalesLine.Validate("Shortcut Dimension 1 Code", PharmacySaleLine."Business Unit");
 
             if PharmacySaleHeader."Location Code" <> '' then
                 SalesLine.Validate("Location Code", PharmacySaleHeader."Location Code");
-            if PharmacySaleLine."OH Amt Discount" < 0 then
+            if GetSalesValue(EntryType, PharmacySaleLine."OH Amt Discount") < 0 then
                 Error(
                     'Discount Amount cannot be negative on Pharmacy Sale Line %1.',
                     PharmacySaleLine."Line Number");
 
             if PharmacySaleLine."OH Amt Discount" <> 0 then
-                SalesLine.Validate("Line Discount Amount", PharmacySaleLine."OH Amt Discount");
+                SalesLine.Validate("Line Discount Amount", GetSalesValue(EntryType, PharmacySaleLine."OH Amt Discount"));
 
             SalesLine.Modify(true);
 
@@ -393,15 +386,13 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
 
         // Automatically post only when enabled.
         if IntegrationSetup."Auto Pharmacy Posting Enabled" then begin
-            PostSalesInvoice(InvoiceNo);
+            PostSalesInvoice(EntryType, InvoiceNo);
 
             // Verify posted invoice.
-            SalesInvoiceHeader.Reset();
-            SalesInvoiceHeader.SetRange("No.", InvoiceNo);
 
-            if not SalesInvoiceHeader.FindFirst() then
+            if not IsSalesDocumentPosted(EntryType, InvoiceNo) then
                 Error(
-                    'Sales Invoice %1 was not posted successfully.',
+                    '%1 %2 was not posted successfully.', GetSalesDocumentCaption(EntryType),
                     InvoiceNo);
         end;
 
@@ -412,6 +403,43 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
             DocumentNo,
             true,
             '');
+    end;
+
+    local procedure GetSalesDocumentType(EntryType: Option): Enum "Sales Document Type"
+    var
+        PharmacySaleHeader: Record "E3 Pharmacy Sale Header";
+    begin
+        if EntryType = PharmacySaleHeader."Entry Type"::"Credit Memo" then
+            exit(Enum::"Sales Document Type"::"Credit Memo");
+
+        exit(Enum::"Sales Document Type"::Invoice);
+    end;
+
+    local procedure GetSalesDocumentCaption(EntryType: Option): Text
+    begin
+        if GetSalesDocumentType(EntryType) = Enum::"Sales Document Type"::"Credit Memo" then
+            exit('Sales Credit Memo');
+
+        exit('Sales Invoice');
+    end;
+
+    local procedure IsSalesDocumentPosted(EntryType: Option; DocumentNo: Code[20]): Boolean
+    var
+        SalesInvoiceHeader: Record "Sales Invoice Header";
+        SalesCrMemoHeader: Record "Sales Cr.Memo Header";
+    begin
+        if GetSalesDocumentType(EntryType) = Enum::"Sales Document Type"::"Credit Memo" then
+            exit(SalesCrMemoHeader.Get(DocumentNo));
+
+        exit(SalesInvoiceHeader.Get(DocumentNo));
+    end;
+
+    local procedure GetSalesValue(EntryType: Option; SourceValue: Decimal): Decimal
+    begin
+        if GetSalesDocumentType(EntryType) = Enum::"Sales Document Type"::"Credit Memo" then
+            exit(Abs(SourceValue));
+
+        exit(SourceValue);
     end;
 
     local procedure CreateLotTracking(
@@ -463,29 +491,26 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
             Enum::"Reservation Status"::Surplus);
     end;
 
-    local procedure PostSalesInvoice(InvoiceNo: Code[20])
+    local procedure PostSalesInvoice(EntryType: Option; InvoiceNo: Code[20])
     var
         SalesHeader: Record "Sales Header";
         SalesPost: Codeunit "Sales-Post";
-        SalesInvoiceHeader: Record "Sales Invoice Header";
     begin
         // FIRST CHECK: Never post an already-posted invoice.
-        SalesInvoiceHeader.Reset();
-        SalesInvoiceHeader.SetRange("No.", InvoiceNo);
 
-        if SalesInvoiceHeader.FindFirst() then
+        if IsSalesDocumentPosted(EntryType, InvoiceNo) then
             exit;
 
         // Find unposted Sales Invoice.
         SalesHeader.Reset();
         SalesHeader.SetRange(
             "Document Type",
-            SalesHeader."Document Type"::Invoice);
+            GetSalesDocumentType(EntryType));
         SalesHeader.SetRange("No.", InvoiceNo);
 
         if not SalesHeader.FindFirst() then
             Error(
-                'Sales Invoice %1 not found for posting.',
+                '%1 %2 not found for posting.', GetSalesDocumentCaption(EntryType),
                 InvoiceNo);
 
         SalesHeader.TestField("Sell-to Customer No.");
@@ -495,35 +520,31 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
         SalesPost.Run(SalesHeader);
 
         // Verify successful posting.
-        SalesInvoiceHeader.Reset();
-        SalesInvoiceHeader.SetRange("No.", InvoiceNo);
 
-        if not SalesInvoiceHeader.FindFirst() then
+        if not IsSalesDocumentPosted(EntryType, InvoiceNo) then
             Error(
-                'Sales Invoice %1 was not posted successfully.',
+                '%1 %2 was not posted successfully.', GetSalesDocumentCaption(EntryType),
                 InvoiceNo);
     end;
 
     local procedure CleanupIncompleteSalesInvoice(
+        EntryType: Option;
         InvoiceNo: Code[20])
     var
         SalesHeader: Record "Sales Header";
         SalesLine: Record "Sales Line";
         ReservationEntry: Record "Reservation Entry";
-        SalesInvoiceHeader: Record "Sales Invoice Header";
     begin
         // Never delete or modify a posted invoice.
-        SalesInvoiceHeader.Reset();
-        SalesInvoiceHeader.SetRange("No.", InvoiceNo);
 
-        if SalesInvoiceHeader.FindFirst() then
+        if IsSalesDocumentPosted(EntryType, InvoiceNo) then
             exit;
 
         // Find incomplete Sales Invoice Lines.
         SalesLine.Reset();
         SalesLine.SetRange(
             "Document Type",
-            SalesLine."Document Type"::Invoice);
+            GetSalesDocumentType(EntryType));
         SalesLine.SetRange("Document No.", InvoiceNo);
 
         if SalesLine.FindSet(true) then
@@ -556,7 +577,7 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
         SalesHeader.Reset();
         SalesHeader.SetRange(
             "Document Type",
-            SalesHeader."Document Type"::Invoice);
+            GetSalesDocumentType(EntryType));
         SalesHeader.SetRange("No.", InvoiceNo);
 
         if SalesHeader.FindFirst() then
@@ -604,13 +625,23 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
     end;
 
     procedure ManualCreateSalesInvoice(
-    EntryType: Option;
-    DocumentType: Text[50];
-    DocumentNo: Code[20])
+        EntryType: Option;
+        DocumentType: Text[50];
+        DocumentNo: Code[20])
     var
-        SalesInvoiceHeader: Record "Sales Invoice Header";
+        SalesHeader: Record "Sales Header";
         ErrorDescription: Text;
     begin
+        // Do not let the error cleanup remove an existing credit memo.
+        if GetSalesDocumentType(EntryType) = SalesHeader."Document Type"::"Credit Memo" then
+            if not IsSalesDocumentPosted(EntryType, DocumentNo) then
+                if SalesHeader.Get(GetSalesDocumentType(EntryType), DocumentNo) then begin
+                    ErrorDescription := StrSubstNo('Unposted Sales Credit Memo %1 already exists.', DocumentNo);
+                    UpdatePharmacySaleError(EntryType, DocumentType, DocumentNo, ErrorDescription);
+                    Message(ErrorDescription);
+                    exit;
+                end;
+
         ClearLastError();
 
         if TryProcessSalesInvoice(
@@ -619,17 +650,15 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
             DocumentNo)
         then begin
             Message(
-                'Sales Invoice %1 created successfully.',
+                '%1 %2 created successfully.', GetSalesDocumentCaption(EntryType),
                 DocumentNo);
         end else begin
             // Capture actual error.
             ErrorDescription := GetLastErrorText();
 
             // Check whether invoice was posted despite an error.
-            SalesInvoiceHeader.Reset();
-            SalesInvoiceHeader.SetRange("No.", DocumentNo);
 
-            if SalesInvoiceHeader.FindFirst() then begin
+            if IsSalesDocumentPosted(EntryType, DocumentNo) then begin
                 UpdatePharmacySaleStatus(
                     EntryType,
                     DocumentType,
@@ -638,11 +667,11 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
                     '');
 
                 Message(
-                    'Sales Invoice %1 is already posted.',
+                    '%1 %2 is already posted.', GetSalesDocumentCaption(EntryType),
                     DocumentNo);
             end else begin
                 // Clean up incomplete invoice.
-                CleanupIncompleteSalesInvoice(DocumentNo);
+                CleanupIncompleteSalesInvoice(EntryType, DocumentNo);
 
                 // Save error description.
                 UpdatePharmacySaleError(
@@ -652,7 +681,7 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
                     ErrorDescription);
 
                 Message(
-                    'Sales Invoice %1 could not be created.\Error: %2',
+                    '%1 %2 could not be created.\Error: %3', GetSalesDocumentCaption(EntryType),
                     DocumentNo,
                     ErrorDescription);
             end;

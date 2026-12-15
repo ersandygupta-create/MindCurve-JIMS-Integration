@@ -1580,4 +1580,24 @@ codeunit 50001 "E3 HIS Event Subscriber"
 
         GenJnlLine."Due Date" := PurchHeader."JIMS Due Date";
     end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Sales-Post", 'OnBeforePostSalesDoc', '', false, false)]
+    local procedure CheckPharmacyAmountOnSalesCreditMemo(var SalesHeader: Record "Sales Header")
+    var
+        CalcStatistics: Codeunit "Calculate Statistics";
+        AmountToCustomer: Decimal;
+    begin
+        if SalesHeader."Document Type" <> SalesHeader."Document Type"::"Credit Memo" then
+            exit;
+
+        if not SalesHeader."Pharmacy Integration" then
+            exit;
+
+        CalcStatistics.GetSalesStatisticsAmount(
+            SalesHeader, AmountToCustomer);
+
+        if Abs(Abs(SalesHeader."Pharmacy Amount") - Abs(AmountToCustomer)) > 1 then
+            Error(
+                'Difference between Pharmacy Amount and Sales Credit Memo Statistics Net Amount cannot be more than 1.');
+    end;
 }
