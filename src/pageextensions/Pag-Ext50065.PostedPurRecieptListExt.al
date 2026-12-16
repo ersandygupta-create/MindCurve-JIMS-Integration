@@ -122,7 +122,11 @@ pageextension 50065 "Posted Pur Receipt List Ext" extends "Posted Purchase Recei
                 var
                     CapitalizationLine: Record "E3 Capitalization Line";
                     StartCapitalization: Codeunit "E3 Start Capitalization";
+                    PurchRecHeader: Record "Purch. Rcpt. Header";
                 begin
+                    if PurchRecHeader.Get(Rec."No.") then
+                        if not PurchRecHeader."Capex Order" then
+                            Error('Capex Order must be enabled before starting capitalization.');
                     StartCapitalization.CreateLines(Rec, CapitalizationLine);
                     Page.Run(Page::"E3 Capitalization Lines", CapitalizationLine);
                 end;

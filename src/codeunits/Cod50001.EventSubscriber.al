@@ -704,6 +704,7 @@ codeunit 50001 "E3 HIS Event Subscriber"
     local procedure OnBeforePurchRcptHeaderInsert(var PurchRcptHeader: Record "Purch. Rcpt. Header"; var PurchaseHeader: Record "Purchase Header"; CommitIsSupressed: Boolean)
     begin
         PurchRcptHeader."Vendor Invoice No." := PurchaseHeader."Vendor Invoice No.";
+        PurchRcptHeader."Capex Order" := PurchaseHeader."Capex Order";
     end;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Approvals Mgmt.", 'OnAfterCheckItemApprovalsWorkflowEnabled', '', false, false)]

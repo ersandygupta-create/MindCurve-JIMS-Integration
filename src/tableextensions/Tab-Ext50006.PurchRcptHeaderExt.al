@@ -91,7 +91,11 @@ tableextension 50006 "E3 HIS Purch. Rcpt. Header" extends "Purch. Rcpt. Header"
             DataClassification = CustomerContent;
             Editable = false;
         }
-
+        field(81110; "Capex Order"; boolean)
+        {
+            Caption = 'Capex Order';
+            DataClassification = CustomerContent;
+        }
         field(50007; "Purchase Narration"; Text[160])
         {
             Caption = 'Purchase Narration';
