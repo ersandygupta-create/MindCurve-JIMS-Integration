@@ -130,6 +130,48 @@ page 50250 "E3 Transfer Lines"
             }
         }
     }
+    actions
+    {
+        area(Processing)
+        {
+            action(DeleteSelected)
+            {
+                ApplicationArea = All;
+                Caption = 'Delete Selected';
+                Image = DeleteRow;
+                ToolTip = 'Deletes the selected transfer lines.';
+                Visible = ShowDeleteTransferEntries;
+
+                trigger OnAction()
+                var
+                    SelectedTransferLine: Record "E3 Transfer Line";
+                    TransferLine: Record "E3 Transfer Line";
+                begin
+                    if not CanDeleteTransferEntries() then
+                        Error(DeleteTransferEntriesErr);
+
+                    CurrPage.SetSelectionFilter(SelectedTransferLine);
+                    if SelectedTransferLine.IsEmpty() then
+                        exit;
+                    if not Confirm(DeleteSelectedLinesQst, false) then
+                        exit;
+
+                    if SelectedTransferLine.FindSet(true) then
+                        repeat
+                            TransferLine := SelectedTransferLine;
+                            TransferLine.Delete(true);
+                        until SelectedTransferLine.Next() = 0;
+
+                    CurrPage.Update(false);
+                end;
+            }
+        }
+    }
+
+    trigger OnOpenPage()
+    begin
+        ShowDeleteTransferEntries := CanDeleteTransferEntries();
+    end;
 
     trigger OnNewRecord(BelowxRec: Boolean)
     var
@@ -151,4 +193,18 @@ page 50250 "E3 Transfer Lines"
         else
             Rec."Line Number" := 10000;
     end;
+
+    local procedure CanDeleteTransferEntries(): Boolean
+    var
+        UserSetup: Record "User Setup";
+    begin
+        if UserSetup.Get(UserId()) then
+            exit(UserSetup."Delete Transfer Entries");
+    end;
+
+    var
+        ShowDeleteTransferEntries: Boolean;
+        DeleteSelectedLinesQst: Label 'Delete the selected transfer lines?';
+        DeleteTransferEntriesErr: Label 'Enable Delete Transfer Entries in User Setup to delete transfer entries.';
+
 }

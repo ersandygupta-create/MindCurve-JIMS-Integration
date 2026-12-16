@@ -117,11 +117,13 @@ page 50280 "E3 Capitalization Lines"
                 field("Invoice No."; Rec."Invoice No.")
                 {
                     Editable = false;
+                    Visible = false;
                     ToolTip = 'Shows the invoice number.';
                 }
                 field("Invoice Date"; Rec."Invoice Date")
                 {
                     Editable = false;
+                    Visible = false;
                     ToolTip = 'Shows the invoice date.';
                 }
                 field("Order No."; Rec."Order No.")

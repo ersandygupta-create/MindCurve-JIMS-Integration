@@ -220,6 +220,7 @@ tableextension 50005 "E3 HIS Purchase Header" extends "Purchase Header"
                 "Print Caption" := VoucherType."Print Caption";
                 Sync := VoucherType.Sync;
                 "Item Type" := VoucherType."Item Type";
+                "Capex Order" := VoucherType."Capex Order";
 
                 case "Document Type" of
                     "Document Type"::Order:

@@ -161,6 +161,11 @@ table 50109 "E3 Capitalization Line"
             Caption = 'Reference Asset No.';
             //Editable = false;
             TableRelation = "Fixed Asset"."No.";
+            trigger OnValidate()
+            begin
+                UpdateAssetsCardName();
+            end;
+
         }
         field(31; "Get Capitalization Line"; Boolean)
         {
@@ -310,6 +315,11 @@ table 50109 "E3 Capitalization Line"
         {
             Caption = 'Sub Location';
             DataClassification = CustomerContent;
+            trigger OnValidate()
+            begin
+                UpdateAssetsCardName();
+            end;
+
         }
         field(54; "Assets Name"; Text[200])
         {
@@ -328,6 +338,11 @@ table 50109 "E3 Capitalization Line"
             DataClassification = CustomerContent;
             TableRelation = "E3 Asset Item Category".Code
         where("Asset Item Group" = field("Asset Item Group"));
+            trigger OnValidate()
+            begin
+                UpdateAssetsCardName();
+            end;
+
         }
         field(57; "Asset Item Name Group"; Code[20])
         {
@@ -362,6 +377,32 @@ table 50109 "E3 Capitalization Line"
     begin
         TestField("Receipt No.");
         TestField("GRN Line No.");
+    end;
+
+    local procedure UpdateAssetsCardName()
+    var
+        AssetItemNameGroup: Record "E3 Asset Item Name Group";
+        GeneratedName: Text;
+    begin
+        if ("Reference Asset No." = '') or ("Sub Location" = '') or
+           ("Asset Item Name Group" = '')
+        then
+            exit;
+
+        if not AssetItemNameGroup.Get("Asset Item Name Group") then
+            exit;
+
+        if AssetItemNameGroup.Description = '' then
+            exit;
+
+        GeneratedName := StrSubstNo('%1/%2/%3/%4/%5',
+            CompanyName(),
+            "Reference Asset No.",
+            "Sub Location",
+            AssetItemNameGroup.Description,
+            Date2DMY(WorkDate(), 3));
+
+        "Assets Name" := CopyStr(GeneratedName, 1, MaxStrLen("Assets Name"));
     end;
 
     procedure SplitIntoUnits()
@@ -419,4 +460,5 @@ table 50109 "E3 Capitalization Line"
         SourceLine.Modify(true);
         Rec := SourceLine;
     end;
+
 }
