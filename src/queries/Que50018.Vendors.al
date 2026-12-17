@@ -18,6 +18,9 @@ query 50018 "EDC Vendors Master"
             column(lastModifiedDateTime; "Last Modified Date Time") { }
             column(lastDateModified; "Last Date Modified") { }
             column(locationCode; "Location Code") { }
+            column(orderEmail; "Order Email") { }
+            column(sendOrderEmail; "Send Order Email") { }
+            column(status; Status) { }
         }
     }
 
