@@ -53,6 +53,8 @@ codeunit 50070 "E3 Start Capitalization"
     local procedure InitLine(var CapitalizationLine: Record "E3 Capitalization Line"; ReceiptHeader: Record "Purch. Rcpt. Header"; ReceiptLine: Record "Purch. Rcpt. Line"; Item: Record Item; CumulativeStart: Integer)
     var
         AssetGroupLine: Record "E3 Asset Group Line";
+        LineAmountLCY: Decimal;
+        GSTPercent: Decimal;
     begin
         Clear(CapitalizationLine);
         CapitalizationLine.Init();
@@ -66,6 +68,8 @@ codeunit 50070 "E3 Start Capitalization"
         CapitalizationLine."Capitalisation Type" := Item."Capitalisation Type";
         CapitalizationLine."Assets Group Code" := Item."Assets Group Code";
         CapitalizationLine."Assets Group" := Item."Assets Group";
+        CapitalizationLine."Asset Item Group" := Item."Asset Item Group";
+        CapitalizationLine."Asset Item Category" := Item."Asset Item Category";
         CapitalizationLine."Unit Code" := ReceiptLine."Shortcut Dimension 1 Code";
         if (Item."Assets Group Code" <> '') and AssetGroupLine.Get(Item."Assets Group Code", CapitalizationLine."Unit Code") then begin
             CapitalizationLine."FA Class Code" := AssetGroupLine."FA Class Code";
@@ -73,6 +77,7 @@ codeunit 50070 "E3 Start Capitalization"
             CapitalizationLine."FA Posting Group" := AssetGroupLine."FA Posting Group";
             CapitalizationLine."Gen. Prod. Posting Group" := AssetGroupLine."Gen. Prod. Posting Group";
             CapitalizationLine."Depreciation Years" := AssetGroupLine."Depreciation Years";
+
         end;
 
         CapitalizationLine."Dept Code" := ReceiptLine."Shortcut Dimension 2 Code";
@@ -86,6 +91,7 @@ codeunit 50070 "E3 Start Capitalization"
         CapitalizationLine."Order No." := ReceiptLine."Order No.";
         if CapitalizationLine."Order No." = '' then
             CapitalizationLine."Order No." := ReceiptHeader."Order No.";
+        CapitalizationLine."Capitalization Date" := ReceiptHeader."Document Date";
 
         // CapitalizationLine."Cumulative Start" := CumulativeStart;
         // case CapitalizationLine."Capitalisation Type" of
@@ -96,9 +102,26 @@ codeunit 50070 "E3 Start Capitalization"
         //             CapitalizationLine."Units to Create" := ReceiptLine.Quantity;
         // end;
 
-        CapitalizationLine."Line Amount (INR)" := Round(ReceiptLine.Quantity * ReceiptLine."Unit Cost (LCY)", 0.01);
+        LineAmountLCY := ReceiptLine.Quantity * ReceiptLine."Unit Cost (LCY)";
+        GSTPercent := GetReceiptGSTPercent(ReceiptHeader, ReceiptLine);
+        CapitalizationLine."Line Amount (INR)" := Round(LineAmountLCY + (LineAmountLCY * GSTPercent / 100), 0.01);
         CapitalizationLine.Status := CapitalizationLine.Status::Inserted;
         SetInvoiceDetails(CapitalizationLine);
+
+    end;
+
+    local procedure GetReceiptGSTPercent(ReceiptHeader: Record "Purch. Rcpt. Header"; ReceiptLine: Record "Purch. Rcpt. Line"): Decimal
+    var
+        GSTPercent: Decimal;
+    begin
+        if (ReceiptHeader."Currency Code" <> '') and (ReceiptHeader."Currency Code" <> 'INR') then
+            exit(0);
+
+        // Match the GST group code convention used by the GRN print.
+        if Evaluate(GSTPercent, CopyStr(ReceiptLine."GST Group Code", 1, 2)) then
+            exit(GSTPercent);
+
+        exit(0);
     end;
 
     local procedure SetInvoiceDetails(var CapitalizationLine: Record "E3 Capitalization Line")

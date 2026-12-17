@@ -113,6 +113,7 @@ pageextension 50065 "Posted Pur Receipt List Ext" extends "Posted Purchase Recei
                 Caption = 'Start Capitalization Process';
                 Image = FixedAssets;
                 Promoted = true;
+                Visible = false;
                 PromotedCategory = Process;
                 PromotedOnly = true;
                 AccessByPermission = tabledata "E3 Capitalization Line" = I;

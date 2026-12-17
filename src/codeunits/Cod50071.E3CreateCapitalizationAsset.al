@@ -54,7 +54,7 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         FixedAsset.Validate("FA Subclass Code", FASubclass.Code);
         FixedAsset.Validate("Serial No.", SourceLine."Serial No.");
         FixedAsset.Validate("Model No.", SourceLine."Model No.");
-        FixedAsset.Validate("FA Location Code", SourceLine."Location Code");
+        FixedAsset.Validate("Location Code", SourceLine."Location Code");
         FixedAsset.Validate("Building Code", SourceLine."Building Code");
         FixedAsset.Validate("Room/Ward No.", SourceLine."Room/Ward No.");
         FixedAsset.Validate("Custodian ID", SourceLine."Custodian ID");

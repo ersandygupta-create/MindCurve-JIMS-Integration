@@ -439,6 +439,7 @@ table 50109 "E3 Capitalization Line"
         for UnitIndex := 1 to UnitsToInsert do begin
             AllocatedAmount := Round(UnitCost * UnitIndex, 0.01);
             UnitLine.TransferFields(SourceLine, false);
+            UnitLine."Serial No." := '';
             UnitLine."Entry No." := 0;
             UnitLine."Split Sequence" := NextSequence + UnitIndex;
             UnitLine.Quantity := 1;

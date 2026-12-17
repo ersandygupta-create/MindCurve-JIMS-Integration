@@ -75,6 +75,20 @@ table 50108 "E3 Asset Group Line"
             dataClassification = ToBeClassified;
             TableRelation = "Gen. Product Posting Group";
         }
+        field(14; "Asset Item Group"; Code[20])
+        {
+            Caption = 'Asset Item Group';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Asset Item Group".Code;
+        }
+        field(15; "Asset Item Category"; Code[20])
+        {
+            Caption = 'Asset Item Category';
+            DataClassification = CustomerContent;
+
+            TableRelation = "E3 Asset Item Category".Code
+                where("Asset Item Group" = field("Asset Item Group"));
+        }
     }
 
     keys

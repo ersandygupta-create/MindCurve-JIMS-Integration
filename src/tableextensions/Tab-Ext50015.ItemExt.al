@@ -896,6 +896,20 @@ tableextension 50015 "E3 HIS Item" extends Item
             Caption = 'Assets Group';
             DataClassification = CustomerContent;
         }
+        field(50117; "Asset Item Group"; Code[20])
+        {
+            Caption = 'Asset Item Group';
+            DataClassification = CustomerContent;
+            TableRelation = "E3 Asset Item Group".Code;
+        }
+        field(50118; "Asset Item Category"; Code[20])
+        {
+            Caption = 'Asset Item Category';
+            DataClassification = CustomerContent;
+
+            TableRelation = "E3 Asset Item Category".Code
+                where("Asset Item Group" = field("Asset Item Group"));
+        }
 
     }
     trigger OnBeforeRename()

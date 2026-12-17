@@ -1090,6 +1090,14 @@ pageextension 50003 "E3 HIS Business Manager RC" extends "Business Manager Role 
                     RunObject = page "E3 Capitalization Lines";
                     ToolTip = 'Open the list of capitalization lines.';
                 }
+                action("E3 Start Capitalization Process")
+                {
+                    AccessByPermission = tabledata "E3 Capitalization Line" = R;
+                    ApplicationArea = All;
+                    Caption = 'Start Capitalization Process';
+                    RunObject = page "Posted Purchase Receipts Capt.";
+                    ToolTip = 'Start the list of capitalization Process.';
+                }
             }
         }
         addbefore(Action39)

@@ -193,6 +193,7 @@ page 50280 "E3 Capitalization Lines"
                 {
                     ApplicationArea = All;
                     Caption = 'FA Location Code';
+                    Visible = false;
                     ToolTip = 'Specifies the location where the fixed asset is located.';
                 }
                 field("Criticality Type"; Rec."Criticality Type")
@@ -245,6 +246,8 @@ page 50280 "E3 Capitalization Lines"
                 field("Assets Name"; Rec."Assets Name")
                 {
                     ApplicationArea = All;
+                    Caption = 'Asset Sticker';
+                    Visible = false;
                     ToolTip = 'Specifies the asset name.';
                 }
                 field("Asset Item Group"; Rec."Asset Item Group")

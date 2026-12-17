@@ -56,21 +56,28 @@ page 50279 "E3 Asset Group Lines"
                     Caption = 'FA Class Code';
                     ToolTip = 'Specifies the class that the fixed asset belongs to.';
                 }
-
                 field("Depreciation Book Code"; Rec."Depreciation Book Code")
                 {
                     ApplicationArea = All;
                     Caption = 'Depreciation Book Code';
                     ToolTip = 'Specifies the code for the depreciation book to which the line will be posted if you have selected Fixed Asset in the Type field for this line.';
                 }
-
                 field("FA Posting Group"; Rec."FA Posting Group")
                 {
                     ApplicationArea = All;
                     Caption = 'FA Posting Group';
                     ToolTip = 'Specifies which posting group is used for the depreciation book when posting fixed asset transactions.';
                 }
-
+                field("Asset Item Group"; Rec."Asset Item Group")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset item group.';
+                }
+                field("Asset Item Category"; Rec."Asset Item Category")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset item category.';
+                }
                 field("Gen. Prod. Posting Group"; Rec."Gen. Prod. Posting Group")
                 {
                     ApplicationArea = All;

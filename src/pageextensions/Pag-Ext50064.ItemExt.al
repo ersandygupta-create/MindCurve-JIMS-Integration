@@ -616,12 +616,23 @@ pageextension 50064 "Item Ext" extends "Item Card"
                 field("Assets Group Code"; Rec."Assets Group Code")
                 {
                     ApplicationArea = All;
+                    ShowMandatory = true;
                     ToolTip = 'Specifies the asset group code for the item.';
                 }
                 field("Assets Group"; Rec."Assets Group")
                 {
                     ApplicationArea = All;
                     ToolTip = 'Specifies the asset group name for the item.';
+                }
+                field("Asset Item Group"; Rec."Asset Item Group")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset item group.';
+                }
+                field("Asset Item Category"; Rec."Asset Item Category")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the asset item category.';
                 }
             }
         }
