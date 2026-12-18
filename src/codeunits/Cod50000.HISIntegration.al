@@ -1327,32 +1327,45 @@ codeunit 50000 "E3 HIS Integration Mgmt."
                 END;
                 //End;
 
-                IF HISRevenueLine."Account No." = '' THEN begin
+                if (HISRevenueLine."Account No." = '') or
+                   (HISRevenueLine.Discount <> 0) or
+                   (HISRevenueLine."MOU Discount" <> 0)
+                then begin
                     HISRevenueHeader.RESET();
                     HISRevenueHeader.SetRange("Record Type", HISRevenueLine."Record Type");
                     HISRevenueHeader.SetRange("Document Type", HISRevenueLine."Document Type");
                     HISRevenueHeader.SETRANGE("Document No.", HISRevenueLine."Document No.");
                     IF HISRevenueHeader.FINDFIRST() THEN begin
                         RevenueSetup.Reset();
+                        RevenueSetup.SetRange(Type, RevenueSetup.Type::Revenue);
                         RevenueSetup.SetRange("Service/Station Head", HISRevenueHeader."HIS Document Type");
                         RevenueSetup.SetRange("HIS Code", HISRevenueLine."Service Item Code");
                         RevenueSetup.SetRange(Package, HISRevenueLine."Package Patient");
                         if not RevenueSetup.FindFirst() then
                             txtSalesAccount := 'Revenue Account Missing'
                         else
-                            if (RevenueSetup."Account No." <> '') and (RevenueSetup."Discount G/L Account" <> '') and (RevenueSetup."MOU Discount G/L Account" <> '') then begin
-                                HISRevenueLine."Account Type" := RevenueSetup."Account Type";
-                                HISRevenueLine."Account No." := RevenueSetup."Account No.";
-                                HISRevenueLine."Discount G/L Account" := RevenueSetup."Discount G/L Account";
-                                HISRevenueLine."MOU Discount G/L Account" := RevenueSetup."MOU Discount G/L Account";
+                            if ((HISRevenueLine."Account No." = '') and (RevenueSetup."Account No." = '')) or
+                               ((HISRevenueLine.Discount <> 0) and
+                                (RevenueSetup."Discount G/L Account" = '')) or
+                               ((HISRevenueLine."MOU Discount" <> 0) and
+                                (RevenueSetup."MOU Discount G/L Account" = ''))
+                            then
+                                txtSalesAccount := 'Revenue or Discounts Account Missing'
+                            else begin
+                                if HISRevenueLine."Account No." = '' then begin
+                                    HISRevenueLine."Account Type" := RevenueSetup."Account Type";
+                                    HISRevenueLine."Account No." := RevenueSetup."Account No.";
+                                end;
+                                if (HISRevenueLine.Discount <> 0) or (HISRevenueLine."Discount G/L Account" = '') then
+                                    HISRevenueLine."Discount G/L Account" := RevenueSetup."Discount G/L Account";
+                                if (HISRevenueLine."MOU Discount" <> 0) or (HISRevenueLine."MOU Discount G/L Account" = '') then
+                                    HISRevenueLine."MOU Discount G/L Account" := RevenueSetup."MOU Discount G/L Account";
                                 if HISRevenueLine."Shortcut Dimension 1 Code" = '' then
                                     HISRevenueLine."Shortcut Dimension 1 Code" := HISRevenueHeader."Shortcut Dimension 1 Code";
                                 HISRevenueLine.Modify(false);
-                            end else
-                                txtSalesAccount := 'Revenue or Discounts Account Missing';
+                            end;
                     end;
                 end;
-
 
             UNTIL HISRevenueLine.NEXT() = 0;
 
@@ -1434,6 +1447,7 @@ codeunit 50000 "E3 HIS Integration Mgmt."
         END;
         Commit();
     end;
+
 
     procedure RevenueInvoiceReValidation(RecordType: option; DocumentType: Option; DocumentNo: Code[20])
     var
@@ -1916,90 +1930,6 @@ codeunit 50000 "E3 HIS Integration Mgmt."
                             GenJournalLine.INSERT();
 
                     until InvoicePostingBuffer.Next() = 0;
-
-                //akhilesh
-
-                // GENERAL DISCOUNT - SEPARATE LINE
-                if HISRevenueHeader.Discount <> 0 then begin
-
-                    LineNo += 10000;
-
-                    GenJournalLine.INIT();
-
-                    GenJournalLine.VALIDATE(
-                        "Journal Template Name",
-                        IntegrationSetupLine."General Journal Template Code");
-
-                    GenJournalLine.VALIDATE(
-                        "Journal Batch Name",
-                        IntegrationSetupLine."General Journal Batch Code");
-
-                    GenJournalLine."Line No." := LineNo;
-
-                    // Document Type
-                    if HISRevenueHeader."Document Type" =
-                       HISRevenueHeader."Document Type"::Invoice then
-                        GenJournalLine.VALIDATE(
-                            "Document Type",
-                            GenJournalLine."Document Type"::Invoice)
-                    else
-                        GenJournalLine.VALIDATE(
-                            "Document Type",
-                            GenJournalLine."Document Type"::"Credit Memo");
-
-                    GenJournalLine.VALIDATE(
-                        "Document No.",
-                        HISRevenueHeader."Document No.");
-
-                    GenJournalLine.VALIDATE(
-                        "Document Date",
-                        HISRevenueHeader."Document Date");
-
-                    if HISRevenueHeader."Posting Date" <> 0D then
-                        GenJournalLine.VALIDATE(
-                            "Posting Date",
-                            HISRevenueHeader."Posting Date")
-                    else
-                        GenJournalLine.VALIDATE(
-                            "Posting Date",
-                            HISRevenueHeader."Document Date");
-
-                    // PICK ACCOUNT FROM INTEGRATION SETUP
-                    GenJournalLine.VALIDATE(
-                        "Account Type",
-                        IntegrationSetup."Account Type");
-
-                    GenJournalLine.VALIDATE(
-                        "Account No.",
-                        IntegrationSetup."Account No.");
-
-                    // GENERAL DISCOUNT
-                    if HISRevenueHeader."Record Type" =
-                       HISRevenueHeader."Record Type"::Revenue then
-                        GenJournalLine.VALIDATE(
-                            Amount,
-                            (HISRevenueHeader.Discount))
-                    else
-                        GenJournalLine.VALIDATE(
-                            Amount,
-                            -(HISRevenueHeader.Discount));
-
-                    GenJournalLine."Your Reference" := HISRevenueHeader."Reference Invoice No.";
-                    GenJournalLine."E3 HIS Document Type" := HISRevenueHeader."HIS Document Type";
-
-                    GenJournalLine.VALIDATE("External Document No.", HISRevenueHeader."External Document No.");
-                    GenJournalLine.Validate("Shortcut Dimension 1 Code", HISRevenueHeader."Shortcut Dimension 1 Code");
-                    GenJournalLine.Validate("Location Code", HISRevenueHeader."Location Code");
-
-                    if IntegrationSetup."Rev./Rev.Cancel Direct Post" then
-                        PostGenJnlLine.RunWithCheck(GenJournalLine)
-                    else
-                        GenJournalLine.INSERT();
-
-                end;
-
-
-                //akhilesh
 
                 // PATIENT PAYABLE
                 // Amount  : Revenue Header
@@ -2575,80 +2505,80 @@ codeunit 50000 "E3 HIS Integration Mgmt."
             //akhilesh
 
             // GENERAL DISCOUNT - SEPARATE LINE
-            if HISRevenueHeader.Discount <> 0 then begin
+            // if HISRevenueHeader.Discount <> 0 then begin
 
-                LineNo += 10000;
+            //     LineNo += 10000;
 
-                GenJournalLine.INIT();
+            //     GenJournalLine.INIT();
 
-                GenJournalLine.VALIDATE(
-                    "Journal Template Name",
-                    IntegrationSetupLine."General Journal Template Code");
+            //     GenJournalLine.VALIDATE(
+            //         "Journal Template Name",
+            //         IntegrationSetupLine."General Journal Template Code");
 
-                GenJournalLine.VALIDATE(
-                    "Journal Batch Name",
-                    IntegrationSetupLine."General Journal Batch Code");
+            //     GenJournalLine.VALIDATE(
+            //         "Journal Batch Name",
+            //         IntegrationSetupLine."General Journal Batch Code");
 
-                GenJournalLine."Line No." := LineNo;
+            //     GenJournalLine."Line No." := LineNo;
 
-                // Document Type
-                if HISRevenueHeader."Document Type" =
-                   HISRevenueHeader."Document Type"::Invoice then
-                    GenJournalLine.VALIDATE(
-                        "Document Type",
-                        GenJournalLine."Document Type"::Invoice)
-                else
-                    GenJournalLine.VALIDATE(
-                        "Document Type",
-                        GenJournalLine."Document Type"::"Credit Memo");
+            //     // Document Type
+            //     if HISRevenueHeader."Document Type" =
+            //        HISRevenueHeader."Document Type"::Invoice then
+            //         GenJournalLine.VALIDATE(
+            //             "Document Type",
+            //             GenJournalLine."Document Type"::Invoice)
+            //     else
+            //         GenJournalLine.VALIDATE(
+            //             "Document Type",
+            //             GenJournalLine."Document Type"::"Credit Memo");
 
-                GenJournalLine.VALIDATE(
-                    "Document No.",
-                    HISRevenueHeader."Document No.");
+            //     GenJournalLine.VALIDATE(
+            //         "Document No.",
+            //         HISRevenueHeader."Document No.");
 
-                GenJournalLine.VALIDATE(
-                    "Document Date",
-                    HISRevenueHeader."Document Date");
+            //     GenJournalLine.VALIDATE(
+            //         "Document Date",
+            //         HISRevenueHeader."Document Date");
 
-                if HISRevenueHeader."Posting Date" <> 0D then
-                    GenJournalLine.VALIDATE(
-                        "Posting Date",
-                        HISRevenueHeader."Posting Date")
-                else
-                    GenJournalLine.VALIDATE(
-                        "Posting Date",
-                        HISRevenueHeader."Document Date");
+            //     if HISRevenueHeader."Posting Date" <> 0D then
+            //         GenJournalLine.VALIDATE(
+            //             "Posting Date",
+            //             HISRevenueHeader."Posting Date")
+            //     else
+            //         GenJournalLine.VALIDATE(
+            //             "Posting Date",
+            //             HISRevenueHeader."Document Date");
 
-                // PICK ACCOUNT FROM INTEGRATION SETUP
-                GenJournalLine.VALIDATE(
-                    "Account Type",
-                    IntegrationSetup."Account Type");
+            //     // PICK ACCOUNT FROM INTEGRATION SETUP
+            //     GenJournalLine.VALIDATE(
+            //         "Account Type",
+            //         IntegrationSetup."Account Type");
 
-                GenJournalLine.VALIDATE(
-                    "Account No.",
-                    IntegrationSetup."Account No.");
+            //     GenJournalLine.VALIDATE(
+            //         "Account No.",
+            //         IntegrationSetup."Account No.");
 
-                // GENERAL DISCOUNT
-                if HISRevenueHeader."Record Type" =
-                   HISRevenueHeader."Record Type"::Revenue then
-                    GenJournalLine.VALIDATE(
-                        Amount,
-                        (HISRevenueHeader.Discount))
-                else
-                    GenJournalLine.VALIDATE(
-                        Amount,
-                        -(HISRevenueHeader.Discount));
+            //     // GENERAL DISCOUNT
+            //     if HISRevenueHeader."Record Type" =
+            //        HISRevenueHeader."Record Type"::Revenue then
+            //         GenJournalLine.VALIDATE(
+            //             Amount,
+            //             (HISRevenueHeader.Discount))
+            //     else
+            //         GenJournalLine.VALIDATE(
+            //             Amount,
+            //             -(HISRevenueHeader.Discount));
 
-                GenJournalLine."Your Reference" := HISRevenueHeader."Reference Invoice No.";
-                GenJournalLine."E3 HIS Document Type" := HISRevenueHeader."HIS Document Type";
+            //     GenJournalLine."Your Reference" := HISRevenueHeader."Reference Invoice No.";
+            //     GenJournalLine."E3 HIS Document Type" := HISRevenueHeader."HIS Document Type";
 
-                GenJournalLine.VALIDATE("External Document No.", HISRevenueHeader."External Document No.");
-                GenJournalLine.Validate("Shortcut Dimension 1 Code", HISRevenueHeader."Shortcut Dimension 1 Code");
-                GenJournalLine.Validate("Location Code", HISRevenueHeader."Location Code");
+            //     GenJournalLine.VALIDATE("External Document No.", HISRevenueHeader."External Document No.");
+            //     GenJournalLine.Validate("Shortcut Dimension 1 Code", HISRevenueHeader."Shortcut Dimension 1 Code");
+            //     GenJournalLine.Validate("Location Code", HISRevenueHeader."Location Code");
 
-                PostGenJnlLine.RunWithCheck(GenJournalLine);
+            //     PostGenJnlLine.RunWithCheck(GenJournalLine);
 
-            end;
+            // end;
 
 
             //akhilesh
@@ -2967,6 +2897,5 @@ codeunit 50000 "E3 HIS Integration Mgmt."
         SamePANErr: Label 'From postion 3 to 12 in GST Registration No. should be same as it is in PAN No. so delete and then update it.';
         HISDoctorPayoutEntries: Record "E3 HIS Doctor Payout";
         UnBilledEntries: Record "E3 UnBilled Service Revenue";
-
 
 }
