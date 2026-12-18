@@ -27,6 +27,7 @@ table 50098 "E3 Fixed Asset Transfer"
                 FixedAsset: Record "Fixed Asset";
             begin
                 "Shortcut Dimension 1 Code" := '';
+                "From Department" := '';
                 "From FA Location Code" := '';
                 "From FA Location Name" := '';
                 "From Building Code" := '';
@@ -40,10 +41,12 @@ table 50098 "E3 Fixed Asset Transfer"
                 if "Fixed Assets No" <> '' then
                     if FixedAsset.Get("Fixed Assets No") then begin
                         "Shortcut Dimension 1 Code" := FixedAsset."Global Dimension 1 Code";
+                        "From Department" := FixedAsset."Global Dimension 2 Code";
                         "From FA Location Code" := FixedAsset."FA Location Code";
                         "From Building Code" := FixedAsset."Building Code";
                         "From Room/Ward No. Code" := FixedAsset."Room/Ward No.";
                         "From Custodian Code" := FixedAsset."Custodian ID";
+                        "Assets Name" := FixedAsset."Assets Name";
 
                         Validate("From FA Location Code");
                         Validate("From Building Code");
@@ -207,6 +210,7 @@ table 50098 "E3 Fixed Asset Transfer"
         {
             Caption = 'To Department';
             DataClassification = CustomerContent;
+            TableRelation = Location;
         }
         field(19; "From Custodian Code"; Code[20])
         {
@@ -287,6 +291,11 @@ table 50098 "E3 Fixed Asset Transfer"
             Caption = 'Indent Booklet No.';
             DataClassification = CustomerContent;
         }
+        field(27; "Assets Name"; Text[200])
+        {
+            Caption = 'Assets Name';
+            DataClassification = CustomerContent;
+        }
     }
 
     keys
@@ -302,11 +311,11 @@ table 50098 "E3 Fixed Asset Transfer"
             "Transfer Date" := WorkDate();
     end;
 
-    trigger OnModify()
-    begin
-        if xRec.IsPosted then
-            Error('Posted Fixed Asset Transfer cannot be modified.');
-    end;
+    // trigger OnModify()
+    // begin
+    //     if xRec.IsPosted then
+    //         Error('Posted Fixed Asset Transfer cannot be modified.');
+    // end;
 
     trigger OnDelete()
     begin

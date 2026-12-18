@@ -44,6 +44,29 @@ page 50205 "E3 HIS UnBilled Setup"
                     ToolTip = 'Specifies the value of the GL Account Name field';
                     ApplicationArea = All;
                 }
+                field("MOU Discount G/L Account"; Rec."MOU Discount G/L Account")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the value of the MOU Discount G/L Account field.';
+                }
+                field("MOU Discount G/L Account Name"; Rec."MOU Discount G/L Account Name")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies the value of the MOU Discount G/L Account Name field.';
+                }
+                field("Discount G/L Account"; Rec."Discount G/L Account")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Add On Discount';
+                    ToolTip = 'Specifies the value of the Discount G/L Account field.';
+                }
+                field("Discount G/L Account Name"; Rec."Discount G/L Account Name")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Add On Discount Name';
+                    ToolTip = 'Specifies the value of the Discount G/L Account Name field.';
+                }
+
             }
         }
     }

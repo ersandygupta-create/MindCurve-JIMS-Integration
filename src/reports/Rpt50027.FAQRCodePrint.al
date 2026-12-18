@@ -17,6 +17,10 @@ report 50027 "Fixed Assets QR Code Print"
             {
 
             }
+            column(Assets_Name; "Assets Name")
+            {
+
+            }
             column(Description; Description)
             {
 

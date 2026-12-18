@@ -16,7 +16,7 @@ page 50281 "Posted Purchase Receipts Capt."
     RefreshOnActivate = true;
     SourceTable = "Purch. Rcpt. Header";
     SourceTableView = sorting("Posting Date")
-                      order(descending) where("Capex Order" = filter(true));
+                      order(descending) where("Capex Order" = filter(true), "Capitalization Lines Created" = filter(false));
     UsageCategory = History;
 
     layout

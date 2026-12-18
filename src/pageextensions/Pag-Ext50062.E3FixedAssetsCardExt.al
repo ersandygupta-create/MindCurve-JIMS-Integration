@@ -29,11 +29,6 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                 {
                     ApplicationArea = All;
                     ToolTip = 'Specifies a value Sub Location field.';
-                    trigger OnValidate()
-                    begin
-                        Rec.UpdateAssetsCardName();
-                        CurrPage.Update(false);
-                    end;
                 }
                 field("Asset Item Group"; Rec."Asset Item Group")
                 {
@@ -132,6 +127,12 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                     ApplicationArea = All;
                     Caption = 'User Department';
                     ToolTip = 'Specifies a value dept code field.';
+
+                    trigger OnValidate()
+                    begin
+                        Rec.UpdateAssetsCardName();
+                        CurrPage.Update(false);
+                    end;
                 }
                 field("Assets Name"; Rec."Assets Name")
                 {
@@ -158,4 +159,66 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
             }
         }
     }
+    actions
+    {
+        addlast(Processing)
+        {
+            action(PrintFAQRCode)
+            {
+                ApplicationArea = All;
+                Caption = 'Print FA QR Code';
+                Image = Print;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Opens the QR code print report for the current fixed asset.';
+
+                trigger OnAction()
+                var
+                    FixedAsset: Record "Fixed Asset";
+                    SaveAssetBeforePrintingErr: Label 'Save the fixed asset before printing its QR code.';
+                begin
+                    if (Rec."No." = '') or (not FixedAsset.Get(Rec."No.")) then
+                        Error(SaveAssetBeforePrintingErr);
+
+                    FixedAsset.SetRange("No.", Rec."No.");
+                    Report.Run(Report::"Fixed Assets QR Code Print", false, false, FixedAsset);
+                end;
+
+            }
+        }
+    }
+    trigger OnAfterGetCurrRecord()
+    begin
+        if (Rec."No." = '') or (Rec."Assets Name" <> '') or Rec.IsTemporary() then
+            exit;
+
+        if not Rec.WritePermission() then
+            exit;
+
+        Rec.UpdateAssetsCardName();
+        if Rec."Assets Name" <> '' then
+            Rec.Modify(true);
+    end;
+
+    trigger OnAfterGetRecord()
+    var
+        SwissQRHelper: Codeunit "Swiss QR Code Helper";
+        TempBlob: Codeunit "Temp Blob";
+        InS: InStream;
+        FileName: Text;
+    begin
+        if (Rec."No." <> '') then begin
+            SwissQRHelper.GenerateQRCodeImage(Rec."No.", TempBlob);
+            if TempBlob.HasValue() then begin
+                FileName := Rec."Assets Name" + '_QRCode.png';
+                TempBlob.CreateInStream(InS);
+                Clear(Rec."QR Code");
+                Rec."QR Code".ImportStream(InS, FileName, 'image/png');
+
+                Rec.Modify(false);
+            end;
+        end;
+    end;
+
+
 }

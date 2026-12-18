@@ -241,6 +241,7 @@ page 50280 "E3 Capitalization Lines"
                 field("Sub Location"; Rec."Sub Location")
                 {
                     ApplicationArea = All;
+                    Visible = false;
                     ToolTip = 'Specifies the sub location of the fixed asset.';
                 }
                 field("Assets Name"; Rec."Assets Name")

@@ -37,12 +37,14 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("From FA Location Code"; Rec."From FA Location Code")
                 {
                     ApplicationArea = All;
+                    Visible = false;
                     ToolTip = 'Specifies the source fixed asset location code.';
                 }
                 field("From FA Location Name"; Rec."From FA Location Name")
                 {
                     ApplicationArea = All;
                     Editable = false;
+                    Visible = false;
                     ToolTip = 'Specifies the source fixed asset location name.';
                 }
                 field("From Building Code"; Rec."From Building Code")
@@ -143,6 +145,13 @@ page 50271 "E3 Fixed Asset Transfer List"
                     ApplicationArea = All;
                     Editable = false;
                     ToolTip = 'Specifies the destination head of department name.';
+                }
+                field("Assets Name"; Rec."Assets Name")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Asset Sticker';
+                    Visible = true;
+                    ToolTip = 'Specifies the asset name.';
                 }
                 field("Indent Booklet No."; Rec."Indent Booklet No.")
                 {
