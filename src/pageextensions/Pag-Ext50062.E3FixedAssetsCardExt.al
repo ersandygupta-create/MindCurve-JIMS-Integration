@@ -208,7 +208,7 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
         FileName: Text;
     begin
         if (Rec."No." <> '') then begin
-            SwissQRHelper.GenerateQRCodeImage(Rec."No.", TempBlob);
+            SwissQRHelper.GenerateQRCodeImage(Rec.GetQRCodeCaption(), TempBlob);
             if TempBlob.HasValue() then begin
                 FileName := Rec."Assets Name" + '_QRCode.png';
                 TempBlob.CreateInStream(InS);
@@ -219,6 +219,7 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
             end;
         end;
     end;
+
 
 
 }

@@ -170,4 +170,13 @@ tableextension 50056 "E3 HIS Fixed Asset" extends "Fixed Asset"
         Rec."Assets Name" := CopyStr(GeneratedName, 1, MaxStrLen(Rec."Assets Name"));
     end;
 
+    procedure GetQRCodeCaption(): Text
+    begin
+        if Rec.Description = '' then
+            exit(Rec."No.");
+
+        exit(StrSubstNo('%1 · %2', Rec."No.", Rec.Description));
+    end;
+
+
 }
