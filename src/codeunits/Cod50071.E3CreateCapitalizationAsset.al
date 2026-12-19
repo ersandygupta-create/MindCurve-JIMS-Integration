@@ -8,7 +8,6 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         FASubclass: Record "FA Subclass";
         NoSeries: Codeunit "No. Series";
         AssetDescription: Text[100];
-        AlreadyCreatedErr: Label 'Fixed asset %1 has already been created for capitalization line %2.', Comment = '%1 = asset number, %2 = capitalization entry number';
         AssetNoExistsErr: Label 'Fixed asset %1 already exists. Check No. Sequence %2 before creating a fixed asset for capitalization line %3.', Comment = '%1 = asset number, %2 = number series, %3 = capitalization entry number';
         NewAssetNo: Code[20];
         MissingGroupErr: Label 'Set up asset group %1 for unit %2 before creating a fixed asset.', Comment = '%1 = asset group code, %2 = unit code';
@@ -18,8 +17,12 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
     begin
         SourceLine.LockTable();
         SourceLine.Get(CapitalizationLine."Entry No.");
-        if SourceLine."Reference Asset No." <> '' then
-            Error(AlreadyCreatedErr, SourceLine."Reference Asset No.", SourceLine."Entry No.");
+        if SourceLine."Reference Asset No." <> '' then begin
+            FixedAsset.Get(SourceLine."Reference Asset No.");
+            UpdateAssetName(FixedAsset);
+            FixedAsset.Modify(true);
+            exit;
+        end;
 
         if SourceLine.Quantity <= 0 then
             Error(InvalidQuantityErr);
@@ -63,7 +66,6 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         FixedAsset.Validate("Building Name", SourceLine."Building Name");
         FixedAsset.Validate("Room/Ward Name", SourceLine."Room/Ward Name");
         FixedAsset.Validate("Sub Location", SourceLine."Sub Location");
-        FixedAsset.Validate("Assets Name", SourceLine."Assets Name");
         FixedAsset.Validate("Asset Item Group", SourceLine."Asset Item Group");
         FixedAsset.Validate("Asset Item Category", SourceLine."Asset Item Category");
         FixedAsset.Validate("Asset Item Name Group", SourceLine."Asset Item Name Group");
@@ -73,6 +75,7 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
 
         FixedAsset.Validate("Global Dimension 1 Code", SourceLine."Unit Code");
         FixedAsset.Validate("Global Dimension 2 Code", SourceLine."Dept Code");
+        UpdateAssetName(FixedAsset);
         FixedAsset.Modify(true);
 
         SetDepreciationStartingDate(FixedAsset."No.", SourceLine, FASubclass."Default FA Posting Group");
@@ -80,6 +83,32 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         SourceLine.Validate("Reference Asset No.", FixedAsset."No.");
         SourceLine.Status := SourceLine.Status::"Card Created";
         SourceLine.Modify(true);
+    end;
+
+    local procedure UpdateAssetName(var FixedAsset: Record "Fixed Asset")
+    var
+        AssetItemNameGroup: Record "E3 Asset Item Name Group";
+        GLSetup: Record "General Ledger Setup";
+        DepartmentDimensionValue: Record "Dimension Value";
+        AssetName: Text;
+        DepartmentName: Text;
+    begin
+        AssetName := FixedAsset.Description;
+        if FixedAsset."Asset Item Name Group" <> '' then
+            if AssetItemNameGroup.Get(FixedAsset."Asset Item Name Group") then
+                if AssetItemNameGroup.Description <> '' then
+                    AssetName := AssetItemNameGroup.Description;
+
+        if FixedAsset."Global Dimension 2 Code" <> '' then begin
+            GLSetup.Get();
+            if DepartmentDimensionValue.Get(GLSetup."Global Dimension 2 Code", FixedAsset."Global Dimension 2 Code") then
+                DepartmentName := DepartmentDimensionValue.Name;
+        end;
+
+        FixedAsset.Validate("Assets Name", CopyStr(
+            StrSubstNo('%1/%2/%3/%4/%5/%6', CopyStr(CompanyName(), 1, 2), DepartmentName, AssetName,
+                FixedAsset."No.", Date2DMY(WorkDate(), 3), UpperCase(FixedAsset."Serial No.")),
+            1, MaxStrLen(FixedAsset."Assets Name")));
     end;
 
     local procedure SetDepreciationStartingDate(AssetNo: Code[20]; SourceLine: Record "E3 Capitalization Line"; DefaultPostingGroup: Code[20])

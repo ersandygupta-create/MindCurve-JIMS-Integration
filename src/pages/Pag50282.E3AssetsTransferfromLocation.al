@@ -159,7 +159,14 @@ page 50282 "E3 Asset Transfer"
                 field("Assets Name"; Rec."Assets Name")
                 {
                     ApplicationArea = All;
-                    Caption = 'Asset Sticker';
+                    Caption = 'Asset Name';
+                    Visible = true;
+                    ToolTip = 'Specifies the asset name.';
+                }
+                field("Asset Sticker Name"; Rec."Asset Sticker Name")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Asset Sticker Name';
                     Visible = true;
                     ToolTip = 'Specifies the asset name.';
                 }
@@ -183,17 +190,20 @@ page 50282 "E3 Asset Transfer"
                 Image = UpdateDescription;
                 Promoted = true;
                 PromotedCategory = Process;
-                ToolTip = 'Update the fixed asset with the destination building, room or ward, and custodian details.';
+                ToolTip = 'Update the fixed asset with the destination details and open the QR code label report for printing.';
 
                 trigger OnAction()
                 var
                     FixedAsset: Record "Fixed Asset";
+                    AssetTransfer: Record "E3 Fixed Asset Transfer";
                 begin
                     if Rec.IsPosted then
                         Error('This Fixed Asset Transfer is already posted and cannot be modified.');
 
                     if Rec."Fixed Assets No" = '' then
                         Error('Please select a Fixed Asset No.');
+
+                    Rec.TestField("Assets Name");
 
                     if not FixedAsset.Get(Rec."Fixed Assets No") then
                         Error('Fixed Asset %1 does not exist.', Rec."Fixed Assets No");
@@ -207,9 +217,10 @@ page 50282 "E3 Asset Transfer"
                     Rec.IsPosted := true;
                     Rec.Modify(true);
 
+                    AssetTransfer.SetRange("Entry No.", Rec."Entry No.");
+                    Commit();
                     CurrPage.Update(false);
-
-                    Message('Fixed Asset %1 has been updated successfully.', FixedAsset."No.");
+                    Report.RunModal(Report::"FA Transfer QR Code Print", true, false, AssetTransfer);
                 end;
             }
         }

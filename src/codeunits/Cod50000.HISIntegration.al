@@ -846,7 +846,8 @@ codeunit 50000 "E3 HIS Integration Mgmt."
 
     end;
     //ak
-    procedure InitGenJnlLinesUnBilledEntries()
+    procedure InitGenJnlLinesUnBilledEntries(
+    SelectedUnBilledEntries: Record "E3 UnBilled Service Revenue")
     var
         GenJournalLine: Record "Gen. Journal Line";
         CreditMapping: Record "E3 HIS GL Accounts Mapping";
@@ -877,7 +878,8 @@ codeunit 50000 "E3 HIS Integration Mgmt."
             FirstLineNo := GenJournalLine."Line No.";
         LastLineNo := FirstLineNo;
 
-        UnBilledEntries.Reset();
+        //UnBilledEntries.Reset();
+        UnBilledEntries.Copy(SelectedUnBilledEntries);
         UnBilledEntries.SetRange(Created, false);
         if UnBilledEntries.FindSet(true) then
             repeat

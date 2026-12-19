@@ -183,6 +183,10 @@ table 50109 "E3 Capitalization Line"
             ToolTip = 'Specifies the fixed asset''s serial number.';
             DataClassification = CustomerContent;
             OptimizeForTextSearch = true;
+            trigger OnValidate()
+            begin
+                CheckDuplicateSerialNo();
+            end;
         }
         field(34; "Model No."; Text[50])
         {
@@ -285,7 +289,7 @@ table 50109 "E3 Capitalization Line"
 
                 if Rec."Custodian ID" <> '' then
                     if CustodianType.Get(Rec."Custodian ID") then begin
-                        Rec."Custodian Name" := CustodianType."Name (Head of Department)";
+                        Rec."Custodian Name" := CustodianType.Description;
                         Rec."Name (Head of Department)" := CustodianType."Name (Head of Department)";
                     end;
             end;
@@ -371,12 +375,37 @@ table 50109 "E3 Capitalization Line"
         {
             Unique = true;
         }
+        key(SerialNo; "Serial No.")
+        {
+        }
     }
 
     trigger OnInsert()
     begin
         TestField("Receipt No.");
         TestField("GRN Line No.");
+        CheckDuplicateSerialNo();
+    end;
+
+    trigger OnModify()
+    begin
+        if "Serial No." <> xRec."Serial No." then
+            CheckDuplicateSerialNo();
+    end;
+
+    local procedure CheckDuplicateSerialNo()
+    var
+        ExistingLine: Record "E3 Capitalization Line";
+        DuplicateSerialNoErr: Label 'Serial No. %1 is already used on capitalization line %2.', Comment = '%1 = serial number, %2 = entry number';
+    begin
+        if ("Serial No." = '') or IsTemporary() then
+            exit;
+
+        ExistingLine.LockTable();
+        ExistingLine.SetRange("Serial No.", "Serial No.");
+        ExistingLine.SetFilter("Entry No.", '<>%1', "Entry No.");
+        if ExistingLine.FindFirst() then
+            Error(DuplicateSerialNoErr, "Serial No.", ExistingLine."Entry No.");
     end;
 
     local procedure UpdateAssetsCardName()

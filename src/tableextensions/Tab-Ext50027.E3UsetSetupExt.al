@@ -344,5 +344,16 @@ tableextension 50027 "E3 Uset Setup Ext" extends "User Setup"
             Caption = 'PO Cancel/Shortclose';
             DataClassification = CustomerContent;
         }
+        field(50066; "Allow Reset Line Status"; Boolean)
+        {
+            Caption = 'Allow Reset Line Status';
+            DataClassification = CustomerContent;
+        }
+        field(50067; "Allow Recreate Lines from Rcpt"; Boolean)
+        {
+            Caption = 'Allow Recreate Lines from Receipt';
+            DataClassification = CustomerContent;
+        }
+
     }
 }

@@ -191,9 +191,11 @@ page 50201 "E3 UnBilled Service Revenue"
                 Caption = 'Create UnBilled Entries';
                 trigger OnAction();
                 var
+                    SelectedUnBilledEntries: Record "E3 UnBilled Service Revenue";
                     HISIntegration: Codeunit "E3 HIS Integration Mgmt.";
                 begin
-                    HISIntegration.InitGenJnlLinesUnBilledEntries();
+                    CurrPage.SetSelectionFilter(SelectedUnBilledEntries);
+                    HISIntegration.InitGenJnlLinesUnBilledEntries(SelectedUnBilledEntries);
 
                 end;
             }

@@ -47,12 +47,15 @@ table 50098 "E3 Fixed Asset Transfer"
                         "From Room/Ward No. Code" := FixedAsset."Room/Ward No.";
                         "From Custodian Code" := FixedAsset."Custodian ID";
                         "Assets Name" := FixedAsset."Assets Name";
+                        "Model No." := FixedAsset."Model No.";
+                        "Serial No." := FixedAsset."Serial No.";
 
                         Validate("From FA Location Code");
                         Validate("From Building Code");
                         Validate("From Room/Ward No. Code");
                         Validate("From Custodian Code");
                     end;
+                UpdateAssetStickerName();
             end;
         }
         field(4; "Shortcut Dimension 1 Code"; Code[20])
@@ -211,6 +214,11 @@ table 50098 "E3 Fixed Asset Transfer"
             Caption = 'To Department';
             DataClassification = CustomerContent;
             TableRelation = Location;
+            trigger OnValidate()
+            begin
+                UpdateAssetStickerName();
+            end;
+
         }
         field(19; "From Custodian Code"; Code[20])
         {
@@ -295,7 +303,30 @@ table 50098 "E3 Fixed Asset Transfer"
         {
             Caption = 'Assets Name';
             DataClassification = CustomerContent;
+            trigger OnValidate()
+            begin
+                UpdateAssetStickerName();
+            end;
+
         }
+        field(28; "Model No."; Text[50])
+        {
+            Caption = 'Model No.';
+            DataClassification = CustomerContent;
+        }
+        field(29; "Serial No."; Text[50])
+        {
+            Caption = 'Serial No.';
+            ToolTip = 'Specifies the fixed asset''s serial number.';
+            OptimizeForTextSearch = true;
+        }
+        field(30; "Asset Sticker Name"; Text[512])
+        {
+            Caption = 'Asset Sticker Name';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
+
     }
 
     keys
@@ -322,4 +353,28 @@ table 50098 "E3 Fixed Asset Transfer"
         if IsPosted then
             Error('Posted Fixed Asset Transfer cannot be deleted.');
     end;
+
+    local procedure UpdateAssetStickerName()
+    var
+        DepartmentLocation: Record Location;
+        FixedAsset: Record "Fixed Asset";
+        DepartmentName: Text[100];
+    begin
+        "Asset Sticker Name" := '';
+        if "Fixed Assets No" = '' then
+            exit;
+
+        if "To Department" <> '' then
+            if DepartmentLocation.Get("To Department") then
+                DepartmentName := DepartmentLocation.Name;
+
+        if "Serial No." = '' then
+            if FixedAsset.Get("Fixed Assets No") then
+                "Serial No." := FixedAsset."Serial No.";
+
+        "Asset Sticker Name" := StrSubstNo('%1/%2/%3/%4/%5',
+            CopyStr(CompanyName(), 1, 2), DepartmentName, "Assets Name", "Fixed Assets No",
+            Date2DMY(WorkDate(), 3), UpperCase("Serial No."));
+    end;
+
 }
