@@ -239,6 +239,11 @@ page 50206 "E3 Advanced User Control Setup"
                         ApplicationArea = All;
                         ToolTip = 'You do not have permission to Cancel/Shortclose Purchase Order';
                     }
+                    field("Allow Recreate Lines from Rcpt"; Rec."Allow Recreate Lines from Rcpt")
+                    {
+                        ApplicationArea = All;
+                        ToolTip = 'Specifies whether the Recreate Lines from Receipt action is visible on the Purchase Order page for this user.';
+                    }
                     field("Receive Finance"; Rec."Receive Finance")
                     {
                         ApplicationArea = All;
@@ -268,6 +273,11 @@ page 50206 "E3 Advanced User Control Setup"
                     {
                         ApplicationArea = All;
                         ToolTip = 'You do not have permission to Undo Receipt document';
+                    }
+                    field("Allow Reset Line Status"; Rec."Allow Reset Line Status")
+                    {
+                        ApplicationArea = All;
+                        ToolTip = 'Specifies whether the Reset Line Status action is visible on the Posted Purchase Receipts page for this user.';
                     }
                 }
             }

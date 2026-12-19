@@ -163,6 +163,7 @@ page 50280 "E3 Capitalization Lines"
                 }
                 field("Reference Asset No."; Rec."Reference Asset No.")
                 {
+                    Editable = false;
                     ToolTip = 'Shows the fixed asset number created for this capitalization line.';
                 }
                 field("Capitalization Date"; Rec."Capitalization Date")
@@ -241,13 +242,14 @@ page 50280 "E3 Capitalization Lines"
                 field("Sub Location"; Rec."Sub Location")
                 {
                     ApplicationArea = All;
+                    Visible = false;
                     ToolTip = 'Specifies the sub location of the fixed asset.';
                 }
                 field("Assets Name"; Rec."Assets Name")
                 {
                     ApplicationArea = All;
-                    Caption = 'Asset Sticker';
-                    Visible = false;
+                    Caption = 'Asset Name';
+                    Visible = true;
                     ToolTip = 'Specifies the asset name.';
                 }
                 field("Asset Item Group"; Rec."Asset Item Group")
@@ -294,7 +296,8 @@ page 50280 "E3 Capitalization Lines"
                     SelectedLine: Record "E3 Capitalization Line";
                     CreateCapitalizationAsset: Codeunit "E3 Create Capital. Asset Mgmt.";
                     CreatedCount: Integer;
-                    CreationResultMsg: Label 'Fixed asset cards created: %1.', Comment = '%1 = created count';
+                    UpdatedCount: Integer;
+                    CreationResultMsg: Label 'Fixed asset cards created: %1. Asset names updated: %2.', Comment = '%1 = created count, %2 = updated count';
                 begin
                     CurrPage.SaveRecord();
                     CurrPage.SetSelectionFilter(SelectedLine);
@@ -302,13 +305,16 @@ page 50280 "E3 Capitalization Lines"
                         exit;
 
                     repeat
+                        if SelectedLine."Reference Asset No." = '' then
+                            CreatedCount += 1
+                        else
+                            UpdatedCount += 1;
                         CreateCapitalizationAsset.CreateAsset(SelectedLine);
-                        CreatedCount += 1;
                     until SelectedLine.Next() = 0;
 
                     Rec.Get(Rec."Entry No.");
                     CurrPage.Update(false);
-                    Message(CreationResultMsg, CreatedCount);
+                    Message(CreationResultMsg, CreatedCount, UpdatedCount);
                 end;
             }
             action(MasterReview)

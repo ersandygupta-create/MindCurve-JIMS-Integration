@@ -98,6 +98,7 @@ pageextension 50065 "Posted Pur Receipt List Ext" extends "Posted Purchase Recei
                 PromotedCategory = Process;
                 ToolTip = 'Reset Line';
                 Image = ResetStatus;
+                Visible = ShowResetLineStatus;
                 trigger OnAction()
                 var
                     PurchRecpLine: Record "Purch. Rcpt. Line";
@@ -138,10 +139,17 @@ pageextension 50065 "Posted Pur Receipt List Ext" extends "Posted Purchase Recei
     var
         UserSetup: Record "User Setup";
     begin
-        if UserSetup.Get(UserId) then
+        if UserSetup.Get(UserId) then begin
+            ShowResetLineStatus := UserSetup."Allow Reset Line Status";
             if UserSetup."Purchase Resp. Ctr. Filter" <> '' then
                 Rec.SetFilter(
                     "Responsibility Center",
                     UserSetup."Purchase Resp. Ctr. Filter");
+        end;
     end;
+
+
+    var
+        ShowResetLineStatus: Boolean;
+
 }

@@ -1098,6 +1098,14 @@ pageextension 50003 "E3 HIS Business Manager RC" extends "Business Manager Role 
                     RunObject = page "Posted Purchase Receipts Capt.";
                     ToolTip = 'Start the list of capitalization Process.';
                 }
+                action("E3 Asset Transfer Process")
+                {
+                    AccessByPermission = tabledata "E3 Capitalization Line" = R;
+                    ApplicationArea = All;
+                    Caption = 'Asset Transfer Process';
+                    RunObject = page "E3 Asset Transfer";
+                    ToolTip = 'Asset the list of Transfer Process.';
+                }
             }
         }
         addbefore(Action39)

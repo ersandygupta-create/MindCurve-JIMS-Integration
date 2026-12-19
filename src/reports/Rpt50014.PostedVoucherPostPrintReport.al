@@ -37,16 +37,22 @@ report 50014 "Posted Voucher - Post Voucher"
             column(GSTIN; GSTIN)
             {
             }
-            column(CreditAmount_GLEntry; "Credit Amount")
+            column(CreditAmount_GLEntry; PrintCreditAmount)
             {
             }
-            column(DebitAmount_GLEntry; "Debit Amount")
+            column(DebitAmount_GLEntry; PrintDebitAmount)
+            {
+            }
+            column(HideAccountRow; HideAccountRow)
             {
             }
             column(DrText; DrText)
             {
             }
             column(GLAccName; GLAccName)
+            {
+            }
+            column(PostingGroupGLAccount; PostingGroupGLAccount)
             {
             }
             column(GLAccNo; "G/L Entry"."G/L Account No.")
@@ -190,6 +196,7 @@ report 50014 "Posted Voucher - Post Voucher"
             trigger OnAfterGetRecord()
             begin
                 ReceiptByCaption := 'Checked by:';
+                Clear(PostingGroupGLAccount);
                 GLAccName := FindGLAccName("Source Type", "Entry No.", "Source No.", "G/L Account No.");
                 IF Amount < 0 THEN BEGIN
                     CrText := 'To';
@@ -261,8 +268,10 @@ report 50014 "Posted Voucher - Post Voucher"
                     CreditAmountTotal := 0;
                     PrePostingDate := "Posting Date";
                     PreDocumentNo := "Document No.";
+                    BuildAccountTotals();
                 END;
 
+                SetAccountRowAmounts();
                 DebitAmountTotal := DebitAmountTotal + "Debit Amount";
                 CreditAmountTotal := CreditAmountTotal + "Credit Amount";
                 //IN0090.End
@@ -429,6 +438,71 @@ report 50014 "Posted Voucher - Post Voucher"
         LineNarrGL: Text;
         userc: Record User;
         RecCompanyName: Code[100];
+        FirstAccountEntry: Dictionary of [Text, Integer];
+        AccountDebitTotals: Dictionary of [Text, Decimal];
+        AccountCreditTotals: Dictionary of [Text, Decimal];
+        PrintDebitAmount: Decimal;
+        PrintCreditAmount: Decimal;
+        HideAccountRow: Boolean;
+        PostingGroupGLAccount: Text;
+
+    local procedure BuildAccountTotals()
+    var
+        VoucherEntry: Record "G/L Entry";
+        GroupKey: Text;
+    begin
+        Clear(FirstAccountEntry);
+        Clear(AccountDebitTotals);
+        Clear(AccountCreditTotals);
+        VoucherEntry.Copy("G/L Entry");
+        VoucherEntry.SetRange("Document No.", "G/L Entry"."Document No.");
+        VoucherEntry.SetRange("Posting Date", "G/L Entry"."Posting Date");
+        if VoucherEntry.FindSet() then
+            repeat
+                GroupKey := GetAccountGroupKey(VoucherEntry);
+                if FirstAccountEntry.ContainsKey(GroupKey) then begin
+                    AccountDebitTotals.Set(GroupKey, AccountDebitTotals.Get(GroupKey) + VoucherEntry."Debit Amount");
+                    AccountCreditTotals.Set(GroupKey, AccountCreditTotals.Get(GroupKey) + VoucherEntry."Credit Amount");
+                end else begin
+                    FirstAccountEntry.Add(GroupKey, VoucherEntry."Entry No.");
+                    AccountDebitTotals.Add(GroupKey, VoucherEntry."Debit Amount");
+                    AccountCreditTotals.Add(GroupKey, VoucherEntry."Credit Amount");
+                end;
+            until VoucherEntry.Next() = 0;
+    end;
+
+    local procedure SetAccountRowAmounts()
+    var
+        GroupKey: Text;
+    begin
+        GroupKey := GetAccountGroupKey("G/L Entry");
+        HideAccountRow := FirstAccountEntry.Get(GroupKey) <> "G/L Entry"."Entry No.";
+        PrintDebitAmount := AccountDebitTotals.Get(GroupKey);
+        PrintCreditAmount := AccountCreditTotals.Get(GroupKey);
+    end;
+
+    local procedure GetAccountGroupKey(VoucherEntry: Record "G/L Entry"): Text
+    var
+        CustomerEntry: Record "Cust. Ledger Entry";
+        VendorEntry: Record "Vendor Ledger Entry";
+        BankEntry: Record "Bank Account Ledger Entry";
+        IsSubledgerEntry: Boolean;
+    begin
+        case VoucherEntry."Source Type" of
+            VoucherEntry."Source Type"::Customer:
+                IsSubledgerEntry := CustomerEntry.Get(VoucherEntry."Entry No.");
+            VoucherEntry."Source Type"::Vendor:
+                IsSubledgerEntry := VendorEntry.Get(VoucherEntry."Entry No.");
+            VoucherEntry."Source Type"::"Bank Account":
+                IsSubledgerEntry := BankEntry.Get(VoucherEntry."Entry No.");
+        end;
+        if IsSubledgerEntry then
+            exit('Entry|' + Format(VoucherEntry."Entry No."));
+
+        exit(StrSubstNo('Account|%1|%2|%3|%4',
+            StrLen(VoucherEntry."G/L Account No."), VoucherEntry."G/L Account No.",
+            VoucherEntry.Amount < 0, VoucherEntry."Global Dimension 2 Code"));
+    end;
 
     //[Scope('Internal')]
     procedure FindGLAccName("Source Type": Option " ",Customer,Vendor,"Bank Account","Fixed Asset"; "Entry No.": Integer; "Source No.": Code[20]; "G/L Account No.": Code[20]): Text[100]
@@ -447,6 +521,7 @@ report 50014 "Posted Voucher - Post Voucher"
         IF "Source Type" = "Source Type"::Vendor THEN
             IF VendLedgerEntry.GET("Entry No.") THEN BEGIN
                 Vend.GET("Source No.");
+                PostingGroupGLAccount := GetPostedAccountCaption("G/L Account No.");
                 IF "G/L Entry"."External Document No." <> '' THEN
                     AccName := Vend."No." + '-' + Vend.Name + ', External Doc. No. - ' + "G/L Entry"."External Document No."
                 //AccName := Vend."No."+'-'+Vend.Name + ', External Doc. No.'
@@ -459,6 +534,7 @@ report 50014 "Posted Voucher - Post Voucher"
         ELSE IF "Source Type" = "Source Type"::Customer THEN
             IF CustLedgerEntry.GET("Entry No.") THEN BEGIN
                 Cust.GET("Source No.");
+                PostingGroupGLAccount := GetPostedAccountCaption("G/L Account No.");
                 IF "G/L Entry"."External Document No." <> '' THEN
                     AccName := Cust."No." + '-' + Cust.Name + ', External Doc. No. - ' + "G/L Entry"."External Document No."
                 ELSE
@@ -470,6 +546,7 @@ report 50014 "Posted Voucher - Post Voucher"
         ELSE IF "Source Type" = "Source Type"::"Bank Account" THEN
             IF BankLedgerEntry.GET("Entry No.") THEN BEGIN
                 Bank.GET("Source No.");
+                PostingGroupGLAccount := GetPostedAccountCaption("G/L Account No.");
                 AccName := Bank."No." + '-' + Bank.Name;
             END ELSE BEGIN
                 GLAccount.GET("G/L Account No.");
@@ -500,6 +577,15 @@ report 50014 "Posted Voucher - Post Voucher"
         END;
 
         EXIT(AccName);
+    end;
+
+    local procedure GetPostedAccountCaption(AccountNo: Code[20]): Text
+    var
+        GLAccount: Record "G/L Account";
+    begin
+        if GLAccount.Get(AccountNo) then
+            exit(GLAccount."No." + '-' + GLAccount.Name);
+        exit(AccountNo);
     end;
 
     // [Scope('Internal')]

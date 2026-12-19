@@ -199,6 +199,7 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
                 ApplicationArea = All;
                 Caption = 'Recreate Lines from Receipt';
                 Image = GetReceiptLines;
+                Visible = ShowRecreateLinesFromReceipt;
                 Promoted = true;
                 PromotedCategory = Process;
                 ToolTip = 'Recreate missing purchase lines from posted purchase receipt lines.';
@@ -255,6 +256,7 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
     begin
         UserSetup.Get(UserId());
         ShowShortClosePOLine := UserSetup."PO Cancel/Shortclose";
+        ShowRecreateLinesFromReceipt := UserSetup."Allow Recreate Lines from Rcpt";
 
         if not UserSetup."Purchase Order" then
             Error('You do not have permission to open Purchase Order.');
@@ -323,6 +325,7 @@ pageextension 50009 "E3 HIS Purchase Order" extends "Purchase Order"
         CanEditCustomFields: Boolean;
         CanEditPurchaseVendor: Boolean;
         ShowShortClosePOLine: Boolean;
+        ShowRecreateLinesFromReceipt: Boolean;
 
 
     trigger OnAfterGetCurrRecord()

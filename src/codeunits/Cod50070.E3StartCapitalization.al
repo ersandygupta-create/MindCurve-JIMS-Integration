@@ -71,6 +71,13 @@ codeunit 50070 "E3 Start Capitalization"
         CapitalizationLine."Asset Item Group" := Item."Asset Item Group";
         CapitalizationLine."Asset Item Category" := Item."Asset Item Category";
         CapitalizationLine."Unit Code" := ReceiptLine."Shortcut Dimension 1 Code";
+        CapitalizationLine."Building Code" := 'DEFAULT';
+        CapitalizationLine."Building Name" := 'Default-FA Store Building';
+        CapitalizationLine."Room/Ward No." := 'DEFAULT';
+        CapitalizationLine."Room/Ward Name" := 'Default-FA Store Room';
+        CapitalizationLine."Custodian ID" := 'FA-STORE PERSON';
+        CapitalizationLine."Custodian Name" := 'FA-STORE PERSON';
+        CapitalizationLine."Name (Head of Department)" := 'FA-STORE PERSON';
         if (Item."Assets Group Code" <> '') and AssetGroupLine.Get(Item."Assets Group Code", CapitalizationLine."Unit Code") then begin
             CapitalizationLine."FA Class Code" := AssetGroupLine."FA Class Code";
             CapitalizationLine."Depreciation Book Code" := AssetGroupLine."Depreciation Book Code";
