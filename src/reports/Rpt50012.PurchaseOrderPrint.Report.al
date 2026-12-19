@@ -130,6 +130,9 @@ report 50012 "Purchase Order Print"
             column(SupplierEmail; SupplierEmail)
             {
             }
+            column(OrderAddressCode; PurchaseHeader."Order Address Code")
+            {
+            }
             column(SupplierGSTIN; PurchaseHeader."Vendor GST Reg. No.")
             {
             }

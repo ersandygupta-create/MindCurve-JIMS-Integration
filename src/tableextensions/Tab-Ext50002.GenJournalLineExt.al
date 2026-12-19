@@ -170,4 +170,60 @@ tableextension 50002 "E3 Gen. Journal Line Exts" extends "Gen. Journal Line"
             DataClassification = CustomerContent;
         }
     }
+    procedure UpdatePaymentBeneficiaryName(Vendor: Record Vendor; PayingBankIFSC: Text)
+    var
+        VendorBankAccount: Record "Vendor Bank Account";
+        RecipientBankAccountCode: Code[20];
+        HasVendorBankAccount: Boolean;
+        BeneficiaryBankDetailsLbl: Label '%1 - %2#%3 IFSC#%4', Locked = true;
+        SameBankBeneficiaryDetailsLbl: Label '%1 - %2#%3', Locked = true;
+    begin
+        RecipientBankAccountCode := Rec."Recipient Bank Account";
+        if RecipientBankAccountCode = '' then
+            RecipientBankAccountCode := Vendor."Preferred Bank Account Code";
+
+        HasVendorBankAccount := VendorBankAccount.Get(Vendor."No.", RecipientBankAccountCode);
+        if HasVendorBankAccount then begin
+            Rec."E3 Bank Account No." := VendorBankAccount."Bank Account No.";
+            Rec."E3 IFSC Code" := VendorBankAccount."E3 IFSC Code";
+        end;
+
+        Rec."Beneficiary Name" := FormatBeneficiaryName(
+            Vendor."Beneficiary Name", PayingBankIFSC,
+            Rec."E3 IFSC Code", Rec.Amount);
+
+        if HasVendorBankAccount and (Rec."Beneficiary Name" <> '') then
+            if (StrLen(PayingBankIFSC) >= 4) and (StrLen(VendorBankAccount."E3 IFSC Code") >= 4) and
+               (UpperCase(CopyStr(PayingBankIFSC, 1, 4)) = UpperCase(CopyStr(VendorBankAccount."E3 IFSC Code", 1, 4)))
+            then
+                Rec."Beneficiary Name" := CopyStr(
+                    StrSubstNo(SameBankBeneficiaryDetailsLbl, Rec."Beneficiary Name",
+                        VendorBankAccount.Address, VendorBankAccount."Bank Account No."),
+                    1, MaxStrLen(Rec."Beneficiary Name"))
+            else
+                Rec."Beneficiary Name" := CopyStr(
+                    StrSubstNo(BeneficiaryBankDetailsLbl, Rec."Beneficiary Name",
+                        VendorBankAccount.Address, VendorBankAccount."Bank Account No.", VendorBankAccount."E3 IFSC Code"),
+                    1, MaxStrLen(Rec."Beneficiary Name"));
+    end;
+
+    local procedure FormatBeneficiaryName(VendorBeneficiaryName: Text[200]; PayingBankIFSC: Text; VendorBankIFSC: Text; PaymentAmount: Decimal): Text[200]
+    var
+        PaymentPrefix: Text;
+        NeftPrefixLbl: Label 'Yourself for Neft-', Locked = true;
+        RtgsPrefixLbl: Label 'Yourself for Rtgs-', Locked = true;
+    begin
+        if (VendorBeneficiaryName = '') or (StrLen(PayingBankIFSC) < 4) or (StrLen(VendorBankIFSC) < 4) then
+            exit(VendorBeneficiaryName);
+
+        if UpperCase(CopyStr(PayingBankIFSC, 1, 4)) = UpperCase(CopyStr(VendorBankIFSC, 1, 4)) then
+            exit(VendorBeneficiaryName);
+
+        if Abs(PaymentAmount) <= 200000 then
+            PaymentPrefix := NeftPrefixLbl
+        else
+            PaymentPrefix := RtgsPrefixLbl;
+
+        exit(CopyStr(PaymentPrefix + VendorBeneficiaryName, 1, MaxStrLen(VendorBeneficiaryName)));
+    end;
 }

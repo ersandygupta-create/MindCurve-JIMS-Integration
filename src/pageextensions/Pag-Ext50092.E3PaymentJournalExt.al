@@ -19,6 +19,11 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
                 end;
 
             end;
+
+            trigger OnAfterValidate()
+            begin
+                UpdateVendorBeneficiaryName();
+            end;
         }
         modify("Amount (LCY)")
         {
@@ -37,6 +42,12 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
                 end;
 
             end;
+
+            trigger OnAfterValidate()
+            begin
+                UpdateVendorBeneficiaryName();
+            end;
+
         }
 
         addafter("Cheque No.")
@@ -119,14 +130,27 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
         modify("Recipient Bank Account")
         {
             Editable = IsEditable;
+            trigger OnAfterValidate()
+            begin
+                UpdateVendorBeneficiaryName();
+            end;
+
         }
         modify("Bal. Account No.")
         {
             Editable = IsEditable;
             trigger OnAfterValidate()
             begin
+                UpdateVendorBeneficiaryName();
                 UpdateCardPaymentAction();
                 CurrPage.Update(false);
+            end;
+        }
+        modify("Bal. Account Type")
+        {
+            trigger OnAfterValidate()
+            begin
+                UpdateVendorBeneficiaryName();
             end;
         }
         modify("Account Type")
@@ -141,6 +165,7 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
                     rec."Beneficiary Name" := '';
                     rec.Modify();
                 end;
+                UpdateVendorBeneficiaryName();
                 UpdateVendorBalance();
                 CurrPage.Update(false);
 
@@ -172,6 +197,7 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
             trigger OnAfterValidate()
             begin
                 UpdateVendorBalance();
+                UpdateVendorBeneficiaryName();
                 if Rec."Account Type" <> Rec."Account Type"::Vendor then
                     exit;
 
@@ -215,10 +241,20 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
         modify("Debit Amount")
         {
             Editable = IsEditable;
+            trigger OnAfterValidate()
+            begin
+                UpdateVendorBeneficiaryName();
+            end;
+
         }
         modify("Credit Amount")
         {
             Editable = IsEditable;
+            trigger OnAfterValidate()
+            begin
+                UpdateVendorBeneficiaryName();
+            end;
+
         }
         modify("Cheque No.")
         {
@@ -392,6 +428,28 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
 
         if rec."VLE Doc No." <> '' then
             IsEditable := false;
+    end;
+
+
+    local procedure UpdateVendorBeneficiaryName()
+    var
+        Vendor: Record Vendor;
+        PayingBankAccount: Record "Bank Account";
+        PayingBankIFSC: Text;
+    begin
+        if Rec."Account Type" <> Rec."Account Type"::Vendor then
+            exit;
+
+        if not Vendor.Get(Rec."Account No.") then begin
+            Clear(Rec."Beneficiary Name");
+            exit;
+        end;
+
+        if Rec."Bal. Account Type" = Rec."Bal. Account Type"::"Bank Account" then
+            if PayingBankAccount.Get(Rec."Bal. Account No.") then
+                PayingBankIFSC := PayingBankAccount."IFSC Code";
+
+        Rec.UpdatePaymentBeneficiaryName(Vendor, PayingBankIFSC);
     end;
 
     local procedure UpdateVendorBalance()
