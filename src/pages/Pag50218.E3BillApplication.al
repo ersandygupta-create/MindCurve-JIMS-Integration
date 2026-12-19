@@ -207,6 +207,12 @@ page 50218 "E3 Bill Application List"
                     TemplateName: Code[20];
                     BatchName: Code[20];
                     TotalDebit: Decimal;
+                    ApplyQueue: List of [Text];
+                    QueueKey: Text;
+                    Parts: List of [Text];
+                    CustomerCode: Code[20];
+                    ReceiptNo: Code[20];
+                    BillNo: Code[20];
 
                 begin
                     // 1. Get selected records
@@ -321,6 +327,9 @@ page 50218 "E3 Bill Application List"
 
                         BillAppJV."JV Created" := true;
                         BillAppJV.Modify(false);
+                        QueueKey := StrSubstNo('%1|%2|%3', BillAppJV."Customer Code", BillAppJV."Receipt No.", BillAppJV."Bill No");
+                        if not ApplyQueue.Contains(QueueKey) then
+                            ApplyQueue.Add(QueueKey);
                     until BillAppJV.Next() = 0;
 
                     BillAppJV.Reset();
@@ -337,12 +346,57 @@ page 50218 "E3 Bill Application List"
                         Message('Journal Voucher lines have been successfully created and posted.');
                     end else
                         Message('Journal Voucher lines have been successfully created.');
+                    foreach QueueKey in ApplyQueue do begin
+                        Parts := QueueKey.Split('|');
+                        CustomerCode := CopyStr(Parts.Get(1), 1, MaxStrLen(CustomerCode));
+                        ReceiptNo := CopyStr(Parts.Get(2), 1, MaxStrLen(ReceiptNo));
+                        BillNo := CopyStr(Parts.Get(3), 1, MaxStrLen(BillNo));
+
+
+                    end;
+                    RunApplyReport(CustomerCode, ReceiptNo, false, true);
 
 
                 end;
             }
+            action(ReverseEntry)
+            {
+                Caption = 'Reverse Entry';
+                trigger OnAction()
+                var
+                    CustLedgerEntry: Record "Cust. Ledger Entry";
+                    ReversalMgt: Codeunit "Cust. Ledger Reversal Mgt.";
+                    DocNo: Code[20];
+                    CustomerNo: Code[20];
+                    ReversedCount: Integer;
+                begin
+                    //   RunApplyReport(Rec."Customer Code", rec."Receipt No.", true, false);
+                    // CustLedgerEntry.Reset();
+                    // CustLedgerEntry.SetRange("Document No.", rec."Bill No");
+                    // if CustLedgerEntry.FindSet() then begin
+                    //     ReverseTransaction(CustLedgerEntry);
+                    // end;
 
+                    DocNo := Rec."Receipt No."; // Verify exact field name on source table
+                    CustomerNo := Rec."Customer Code"; // Verify exact field name on source table
+
+                    if DocNo = '' then
+                        Error('Document No. is blank on the selected record.');
+
+                    ReversedCount := ReversalMgt.ReverseByDocumentNo(DocNo, CustomerNo);
+                    if ReversedCount = 0 then begin
+                        Message('Document No. %1 was not found in Customer Ledger Entries.', DocNo);
+                        exit;
+                    end;
+
+                    CurrPage.Update(false);
+                    Message('Reversed %1 transaction(s) for Document No. %2.', ReversedCount, DocNo);
+
+
+                end;
+            }
         }
+
 
     }
 
@@ -350,6 +404,42 @@ page 50218 "E3 Bill Application List"
     begin
         UpdateMedPRF();
     end;
+
+    procedure RunApplyReport(CustomerNo: Code[20]; DocNo: Code[20]; Unapply: boolean; apply: Boolean)
+    var
+        CustomerRec: Record Customer;
+        ApplyReport: Report "Apply To Oldest Customer Sett";
+        CustLedgerEntry: Record "Cust. Ledger Entry";
+    begin
+        CustomerRec.SETRANGE("No.", CustomerNo);
+
+
+        CustLedgerEntry.SetRange("Document No.", DocNo);
+        CustLedgerEntry.SetRange("E3 HIS Document Type", 'Settlement');
+        if CustLedgerEntry.FindSet() then
+            repeat
+                Clear(ApplyReport);
+                ApplyReport.SetTableView(CustomerRec);
+                ApplyReport.SetDocumentNo(CustLedgerEntry."External Document No.");
+                ApplyReport.SetDocumentNoDCLE(CustLedgerEntry."Document No.");
+                ApplyReport.SetUnApply(Unapply);
+                ApplyReport.SetApply(apply);
+                ApplyReport.UseRequestPage(false); // Set to true if you want confirmation first
+                ApplyReport.RunModal();
+            until CustLedgerEntry.Next() = 0;
+        Commit();
+    end;
+
+    procedure ReverseTransaction(DocNo: Record "Cust. Ledger Entry")
+
+    var
+        ReversalEntry: Record "Reversal Entry";
+        ReversePaymentRecJournal: Codeunit "Reverse Payment Rec. Journal";
+    begin
+        ReversePaymentRecJournal.ErrorIfEntryIsNotReversable(DocNo);
+        ReversalEntry.ReverseTransaction(DocNo."Transaction No.");
+    end;
+
 
 
 
