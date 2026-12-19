@@ -159,7 +159,7 @@ tableextension 50056 "E3 HIS Fixed Asset" extends "Fixed Asset"
         if DepartmentDimensionValue.Name = '' then
             exit;
 
-        GeneratedName := StrSubstNo('%1/%2/%3/%4/%5/%6',
+        GeneratedName := StrSubstNo('%1/%2/%3/%4/%5/ (%6)',
     CopyStr(CompanyName(), 1, 2),
     DepartmentDimensionValue.Name,
     AssetItemNameGroup.Description,

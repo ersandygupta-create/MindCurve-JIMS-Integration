@@ -106,9 +106,10 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         end;
 
         FixedAsset.Validate("Assets Name", CopyStr(
-            StrSubstNo('%1/%2/%3/%4/%5/%6', CopyStr(CompanyName(), 1, 2), DepartmentName, AssetName,
+            StrSubstNo('%1/%2/%3/%4/%5 (%6)', CompanyName(), DepartmentName, AssetName,
                 FixedAsset."No.", Date2DMY(WorkDate(), 3), UpperCase(FixedAsset."Serial No.")),
             1, MaxStrLen(FixedAsset."Assets Name")));
+
     end;
 
     local procedure SetDepreciationStartingDate(AssetNo: Code[20]; SourceLine: Record "E3 Capitalization Line"; DefaultPostingGroup: Code[20])
