@@ -185,11 +185,9 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
         InitSalesInvoice(EntryType, DocumentType, DocumentNo);
     end;
 
-    procedure InitSalesInvoice(
-        EntryType: Option;
-        DocumentType: Text[50];
-        DocumentNo: Code[20])
+    procedure InitSalesInvoice(EntryType: Option; DocumentType: Text[50]; DocumentNo: Code[20])
     var
+        Customer: Record Customer;
         SalesHeader: Record "Sales Header";
         SalesLine: Record "Sales Line";
         PharmacySaleHeader: Record "E3 Pharmacy Sale Header";
@@ -318,6 +316,9 @@ codeunit 50063 "E3 Pharmacy Sales Posting"
         SalesHeader."Pharmacy Amount" := GetSalesValue(EntryType, PharmacySaleHeader."OH Amt Net");
         SalesHeader."Pharmacy Integration" := true;
         SalesHeader.Validate("Invoice Type", PharmacySaleSetup."Invoice Type");
+        Customer.Get(SalesHeader."Sell-to Customer No.");
+        if SalesHeader."Payment Method Code" <> Customer."Payment Method Code" then
+            SalesHeader.Validate("Payment Method Code", Customer."Payment Method Code");
 
         SalesHeader.Modify(true);
 
