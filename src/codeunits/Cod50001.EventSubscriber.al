@@ -1597,7 +1597,7 @@ codeunit 50001 "E3 HIS Event Subscriber"
         CalcStatistics.GetSalesStatisticsAmount(
             SalesHeader, AmountToCustomer);
 
-        if Abs(Abs(SalesHeader."Pharmacy Amount") - Abs(AmountToCustomer)) > 1 then
+        if Abs(Abs(SalesHeader."Pharmacy Amount") - Abs(AmountToCustomer)) > 1.10 then
             Error(
                 'Difference between Pharmacy Amount and Sales Credit Memo Statistics Net Amount cannot be more than 1.');
     end;
