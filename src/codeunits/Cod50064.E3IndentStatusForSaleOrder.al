@@ -240,6 +240,7 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
     local procedure IsSalesOrderReleased(IndentLine: Record "E3 Indent Line"): Boolean
     var
         SalesHeader: Record "Sales Header";
+        SalesInvoiceHeader: Record "Sales Invoice Header";
     begin
         if not IndentLine."SO Created" then
             exit(false);
@@ -251,6 +252,10 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
             exit(false);
 
         exit(SalesHeader.Status = SalesHeader.Status::Released);
+
+        SalesInvoiceHeader.SetRange("Order No.", IndentLine."Sales Order No.");
+        exit(not SalesInvoiceHeader.IsEmpty());
+
     end;
 
 }

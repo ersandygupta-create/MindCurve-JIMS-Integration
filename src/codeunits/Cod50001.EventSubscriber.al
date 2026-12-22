@@ -1601,4 +1601,16 @@ codeunit 50001 "E3 HIS Event Subscriber"
             Error(
                 'Difference between Pharmacy Amount and Sales Credit Memo Statistics Net Amount cannot be more than 1.');
     end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Reference Invoice No. Mgt.", 'OnBeforeCheckRefInvoiceNoSalesHeader', '', false, false)]
+    local procedure SkipSalesCreditMemoReferenceCheck(var SalesHeader: Record "Sales Header"; var IsHandled: Boolean)
+    var
+        SalesSetup: Record "Sales & Receivables Setup";
+    begin
+        if IsHandled or (SalesHeader."Document Type" <> SalesHeader."Document Type"::"Credit Memo") then
+            exit;
+
+        if SalesSetup.Get() then
+            IsHandled := SalesSetup."Skip Cr. Memo Ref. Inv. Check";
+    end;
 }
