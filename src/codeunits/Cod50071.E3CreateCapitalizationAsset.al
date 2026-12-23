@@ -55,6 +55,7 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         FixedAsset.Validate(Description, AssetDescription);
         FixedAsset.Validate("FA Class Code", FASubclass."FA Class Code");
         FixedAsset.Validate("FA Subclass Code", FASubclass.Code);
+        FixedAsset."Receipt No." := SourceLine."Receipt No.";
         FixedAsset.Validate("Serial No.", SourceLine."Serial No.");
         FixedAsset.Validate("Model No.", SourceLine."Model No.");
         FixedAsset.Validate("Location Code", SourceLine."Location Code");
@@ -70,6 +71,10 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         FixedAsset.Validate("Asset Item Category", SourceLine."Asset Item Category");
         FixedAsset.Validate("Asset Item Name Group", SourceLine."Asset Item Name Group");
         FixedAsset.Validate("Asset Item Sub Group", SourceLine."Asset Item Sub Group");
+        FixedAsset.Validate("Vendor Code", SourceLine."Vendor Code");
+        FixedAsset.Validate("Vendor Name", SourceLine."Vendor Name");
+        FixedAsset.Validate("Challan No.", SourceLine."Challan No.");
+        FixedAsset.Validate("Challan Date", SourceLine."Challan Date");
         //FixedAsset."Gen. Prod. Posting Group" := SourceLine."Gen. Prod. Posting Group";
         FixedAsset.Insert(true);
 

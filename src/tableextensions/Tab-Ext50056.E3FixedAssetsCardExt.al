@@ -124,6 +124,27 @@ tableextension 50056 "E3 HIS Fixed Asset" extends "Fixed Asset"
                 where(
                     "Asset Item Name Group" = field("Asset Item Name Group"));
         }
+        field(50015; "Receipt No."; Code[20])
+        {
+            Caption = 'Receipt No.';
+            DataClassification = CustomerContent;
+        }
+        field(50016; "Vendor Code"; Code[20])
+        {
+            Caption = 'Vendor Code';
+        }
+        field(50017; "Vendor Name"; Text[100])
+        {
+            Caption = 'Vendor Name';
+        }
+        field(50018; "Challan No."; Code[35])
+        {
+            Caption = 'Challan No.';
+        }
+        field(50019; "Challan Date"; Date)
+        {
+            Caption = 'Challan Date';
+        }
     }
     trigger OnBeforeRename()
     begin

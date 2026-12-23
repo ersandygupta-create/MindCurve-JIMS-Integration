@@ -140,6 +140,41 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                     Caption = 'Assets Card Name';
                     ToolTip = 'Specifies the asset name.';
                 }
+                field("Receipt No."; Rec."Receipt No.")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                    ToolTip = 'Specifies the number of the involved entry or record, according to the specified number series.';
+                }
+                field("Vendor Code"; Rec."Vendor Code")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Vendor Code';
+                    Editable = false;
+                    ToolTip = 'Specifies the vendor code.';
+                }
+
+                field("Vendor Name"; Rec."Vendor Name")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Vendor Name';
+                    Editable = false;
+                    ToolTip = 'Specifies the vendor name.';
+                }
+                field("Challan No."; Rec."Challan No.")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Challan No.';
+                    Editable = false;
+                    ToolTip = 'Specifies the challan number.';
+                }
+                field("Challan Date"; Rec."Challan Date")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                    Caption = 'Challan Date';
+                    ToolTip = 'Specifies the challan date.';
+                }
             }
             part("Fixed Asset Transfer List"; "E3 Fixed Asset Transfer List")
             {
