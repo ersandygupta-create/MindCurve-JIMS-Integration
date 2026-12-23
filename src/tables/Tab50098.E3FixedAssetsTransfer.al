@@ -236,7 +236,7 @@ table 50098 "E3 Fixed Asset Transfer"
                 if "From Custodian Code" <> '' then
                     if CustodianType.Get("From Custodian Code") then begin
                         "From Custodian Name" :=
-                            CustodianType."Name (Head of Department)";
+                            CustodianType.Description;
                         "Name (Head of Department)" :=
                             CustodianType."Name (Head of Department)";
                     end;
@@ -270,7 +270,7 @@ table 50098 "E3 Fixed Asset Transfer"
                 if "To Custodian Code" <> '' then
                     if CustodianType.Get("To Custodian Code") then begin
                         "To Custodian Name" :=
-                            CustodianType."Name (Head of Department)";
+                            CustodianType.Description;
                         "To Name (Head of Department)" :=
                             CustodianType."Name (Head of Department)";
                     end;
@@ -319,6 +319,10 @@ table 50098 "E3 Fixed Asset Transfer"
             Caption = 'Serial No.';
             ToolTip = 'Specifies the fixed asset''s serial number.';
             OptimizeForTextSearch = true;
+            trigger OnValidate()
+            begin
+                UpdateAssetStickerName();
+            end;
         }
         field(30; "Asset Sticker Name"; Text[512])
         {
@@ -372,7 +376,7 @@ table 50098 "E3 Fixed Asset Transfer"
             if FixedAsset.Get("Fixed Assets No") then
                 "Serial No." := FixedAsset."Serial No.";
 
-        "Asset Sticker Name" := StrSubstNo('%1/%2/%3/%4/%5',
+        "Asset Sticker Name" := StrSubstNo('%1/%2/%3/%4/%5 (%6)',
             CopyStr(CompanyName(), 1, 2), DepartmentName, "Assets Name", "Fixed Assets No",
             Date2DMY(WorkDate(), 3), UpperCase("Serial No."));
     end;

@@ -62,12 +62,12 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                     ToolTip = 'Specifies the asset item name group.';
                     Lookup = true;
 
-                    trigger OnValidate()
-                    begin
-                        Rec."Asset Item Sub Group" := '';
-                        Rec.UpdateAssetsCardName();
-                        CurrPage.Update(false);
-                    end;
+                    // trigger OnValidate()
+                    // begin
+                    //     Rec."Asset Item Sub Group" := '';
+                    //     Rec.UpdateAssetsCardName();
+                    //     CurrPage.Update(false);
+                    // end;
                 }
                 field("Asset Item Sub Group"; Rec."Asset Item Sub Group")
                 {
@@ -128,11 +128,11 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                     Caption = 'User Department';
                     ToolTip = 'Specifies a value dept code field.';
 
-                    trigger OnValidate()
-                    begin
-                        Rec.UpdateAssetsCardName();
-                        CurrPage.Update(false);
-                    end;
+                    // trigger OnValidate()
+                    // begin
+                    //     Rec.UpdateAssetsCardName();
+                    //     CurrPage.Update(false);
+                    // end;
                 }
                 field("Assets Name"; Rec."Assets Name")
                 {
@@ -205,6 +205,7 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                 Image = Print;
                 Promoted = true;
                 PromotedCategory = Process;
+                Visible = false;
                 ToolTip = 'Opens the QR code print report for the current fixed asset.';
 
                 trigger OnAction()
@@ -230,9 +231,9 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
         if not Rec.WritePermission() then
             exit;
 
-        Rec.UpdateAssetsCardName();
-        if Rec."Assets Name" <> '' then
-            Rec.Modify(true);
+        // Rec.UpdateAssetsCardName();
+        // if Rec."Assets Name" <> '' then
+        //     Rec.Modify(true);
     end;
 
     trigger OnAfterGetRecord()
