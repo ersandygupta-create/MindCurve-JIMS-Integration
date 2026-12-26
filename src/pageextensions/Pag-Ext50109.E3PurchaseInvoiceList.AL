@@ -27,7 +27,7 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                 ApplicationArea = all;
                 ToolTip = 'Received by Finance';
             }
-            field(SystemCreatedBy; Rec.SystemCreatedBy)
+            field(SystemCreatedBy; Rec.SystemCreatedByUserName)
             {
                 ApplicationArea = All;
                 Caption = 'Created By';
@@ -39,7 +39,7 @@ pageextension 50109 "E3 Purchase Invoice" extends 9308
                 Caption = 'Created DateTime';
                 ToolTip = 'Specifies the date and time when the record was created.';
             }
-            field(SystemModifiedBy; Rec.SystemModifiedBy)
+            field(SystemModifiedBy; Rec.SystemModifiedByUserName)
             {
                 ApplicationArea = All;
                 Caption = 'Modified By';

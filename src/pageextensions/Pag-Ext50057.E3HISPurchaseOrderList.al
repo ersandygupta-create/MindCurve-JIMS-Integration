@@ -51,7 +51,7 @@ pageextension 50057 "E3 HIS Purchase Order List" extends "Purchase Order List"
                 ApplicationArea = All;
                 ToolTip = 'Specifies a value Cancelled PO';
             }
-            field(SystemCreatedBy; Rec.SystemCreatedBy)
+            field(SystemCreatedBy; Rec.SystemCreatedByUserName)
             {
                 ApplicationArea = All;
                 Caption = 'Created By';
@@ -63,7 +63,7 @@ pageextension 50057 "E3 HIS Purchase Order List" extends "Purchase Order List"
                 Caption = 'Created DateTime';
                 ToolTip = 'Specifies the date and time when the record was created.';
             }
-            field(SystemModifiedBy; Rec.SystemModifiedBy)
+            field(SystemModifiedBy; Rec.SystemModifiedByUserName)
             {
                 ApplicationArea = All;
                 Caption = 'Modified By';
