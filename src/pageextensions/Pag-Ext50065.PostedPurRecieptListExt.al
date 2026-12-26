@@ -5,6 +5,11 @@ pageextension 50065 "Posted Pur Receipt List Ext" extends "Posted Purchase Recei
     {
         addafter("Location Code")
         {
+            field("Vendor Invoice No."; Rec."Vendor Invoice No.")
+            {
+                ApplicationArea = All;
+                ToolTip = 'Specifies a value posted Vendor Invoice No. field.';
+            }
             field("Posting Description"; Rec."Posting Description")
             {
                 ApplicationArea = All;

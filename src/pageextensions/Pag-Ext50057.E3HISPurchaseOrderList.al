@@ -51,6 +51,31 @@ pageextension 50057 "E3 HIS Purchase Order List" extends "Purchase Order List"
                 ApplicationArea = All;
                 ToolTip = 'Specifies a value Cancelled PO';
             }
+            field(SystemCreatedBy; Rec.SystemCreatedBy)
+            {
+                ApplicationArea = All;
+                Caption = 'Created By';
+                ToolTip = 'Specifies the user ID of the user who created the record.';
+            }
+            field(SystemCreatedAt; Rec.SystemCreatedAt)
+            {
+                ApplicationArea = All;
+                Caption = 'Created DateTime';
+                ToolTip = 'Specifies the date and time when the record was created.';
+            }
+            field(SystemModifiedBy; Rec.SystemModifiedBy)
+            {
+                ApplicationArea = All;
+                Caption = 'Modified By';
+                ToolTip = 'Specifies the user ID of the user who last modified the record.';
+            }
+            field(SystemModifiedAt; Rec.SystemModifiedAt)
+            {
+                ApplicationArea = All;
+                //Visible = false;
+                Caption = 'Modified DateTime';
+                ToolTip = 'Specifies the date and time when the record was last modified.';
+            }
         }
         addbefore("No.")
         {

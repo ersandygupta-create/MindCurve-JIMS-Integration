@@ -1,7 +1,7 @@
 table 50044 "E3 Posted Gate Entry Header"
 {
     DataClassification = ToBeClassified;
-    DataCaptionFields = PostedNo, "Outward Document No.", "Entry Type";
+    DataCaptionFields = PostedNo, "Document No.", "Outward Document No.", "Entry Type";
 
     fields
     {

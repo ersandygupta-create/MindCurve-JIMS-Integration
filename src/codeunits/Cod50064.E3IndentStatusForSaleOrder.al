@@ -112,7 +112,7 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
                     ItemObj.Add('uom', IndentLine."Unit of Measure");
 
                     // Send Decimal as JSON number
-                    ItemObj.Add('qty', IndentLine."Requested Qty");
+                    ItemObj.Add('qty', IndentLine."Requested Qty" * IndentLine."Qty Per Purch. Unit of Measure");
 
                     ItemObj.Add('indentnumber', IndentLine."Document No.");
                     ItemObj.Add('indentserialnumber', Format(IndentLine."Entry No."));
