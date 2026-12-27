@@ -144,6 +144,12 @@ page 50218 "E3 Bill Application List"
                     Editable = false;
                     ToolTip = 'Balance Amount';
                 }
+                field(InterCompany; Rec.InterCompany)
+                {
+                    ApplicationArea = all;
+                    ToolTip = 'Inter company Amount';
+                    Editable = IsEditable;
+                }
             }
         }
     }
@@ -288,6 +294,12 @@ page 50218 "E3 Bill Application List"
                                 BillAppJV."Disallowed Billable", 0, BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
                                 , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.", BillAppJV."E3 Encounter No.");
 
+                        if BillAppJV.InterCompany <> 0 then
+                            CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
+                                BillAppJV."Document No.", GenJnlLine."Account Type"::"G/L Account", MappingSetup."Inter Company Account",
+                                BillAppJV.InterCompany, 0, BillAppJV."Customer Code", BillAppJV."Bill No", OrgReceipt."Shortcut Dimension 1 Code"
+                                , BillAppJV."Patient Name", BillAppJV.UHIDNo, OrgReceipt."Instrument No.", OrgReceipt."Document No.", BillAppJV."E3 Encounter No.");
+
 
                         // --- LINE 4: Disallowed Security (Dr) ---
                         if BillAppJV."Disallowed Security" <> 0 then
@@ -317,7 +329,8 @@ page 50218 "E3 Bill Application List"
 
 
                         TotalDebit := BillAppJV."Payment Received" + BillAppJV."Disallowed Reg. Wise" +
-                                      BillAppJV."Disallowed Billable" + BillAppJV."Disallowed Security" + BillAppJV."TDS Amount" - BillAppJV."Excess Billable";
+                                      BillAppJV."Disallowed Billable" + BillAppJV."Disallowed Security" + BillAppJV."TDS Amount" - BillAppJV."Excess Billable"
+                                      + BillAppJV.InterCompany;
 
                         if TotalDebit <> 0 then
                             CreateGenJnlLine(TemplateName, BatchName, LineNo, GenJnlLine."Document Type"::Payment,
@@ -543,6 +556,7 @@ page 50218 "E3 Bill Application List"
         GenJnlLine."E3 UTR No." := UTNo;
         GenJnlLine."E3 UHID" := UHID;
         GenJnlLine."External Document No." := DescriptionText;
+        GenJnlLine."E3 Encounter No." := EncounterNo;
         GenJnlLine."E3 HIS Document Type" := 'Settlement';
         GenJnlLine.Validate("Location Code", BU);
         GenJnlLine.Validate("Shortcut Dimension 1 Code", BU);

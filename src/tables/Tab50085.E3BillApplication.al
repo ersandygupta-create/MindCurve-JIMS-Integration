@@ -126,10 +126,14 @@ table 50085 "E3 Bill Application"
             Caption = 'Customer';
             DataClassification = CustomerContent;
         }
-        field(19; "InterCompany"; Text[100])
+        field(19; "InterCompany"; Decimal)
         {
-            Caption = 'InterCompany';
+            Caption = 'Inter Company Amount';
             DataClassification = CustomerContent;
+            trigger OnValidate()
+            begin
+                CalculateTPAAmounts();
+            end;
         }
         field(20; "Shortcut Dimension 1 Code"; Code[20])
         {

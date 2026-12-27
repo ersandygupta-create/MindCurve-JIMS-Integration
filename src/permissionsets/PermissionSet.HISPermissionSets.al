@@ -30,6 +30,8 @@ permissionset 50000 "E3 HIS Permission"
         table "E3 HIS Integartion Setup" = X,
         table "E3 HIS Integration Setup Line" = X,
         table "E3 HIS Item Mapping" = X,
+        table "E3 IPD Security Refund" = X,
+        tabledata "E3 IPD Security Refund" = RIMD,
         table "E3 HIS Master Staging" = X,
         table "E3 HIS Pharmacy Entries" = X,
         table "E3 Settlement Mapping Setup" = x,

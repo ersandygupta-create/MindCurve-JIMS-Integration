@@ -259,6 +259,10 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
         modify("Cheque No.")
         {
             Editable = ChequeFieldsEditable;
+            trigger OnAfterValidate()
+            begin
+                rec."E3 UTR No." := Rec."Cheque No.";
+            end;
         }
         modify("Cheque Date")
         {

@@ -2540,11 +2540,8 @@
         <Field Name="Document_No_">
           <DataField>Document_No_</DataField>
         </Field>
-        <Field Name="FromDate">
-          <DataField>FromDate</DataField>
-        </Field>
-        <Field Name="ToDate">
-          <DataField>ToDate</DataField>
+        <Field Name="RequestDateFilter">
+          <DataField>RequestDateFilter</DataField>
         </Field>
         <Field Name="StatusFilter">
           <DataField>StatusFilter</DataField>

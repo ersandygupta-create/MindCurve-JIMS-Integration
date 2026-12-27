@@ -58,6 +58,17 @@ table 50103 "E3 Settlement Mapping Setup"
             TableRelation = "G/L Account" WHERE("Account Type" = CONST(Posting), Blocked = CONST(false));
             DataClassification = CustomerContent;
         }
+        field(8; "Inter Company Account"; Code[20])
+        {
+            Caption = 'Inter Company Account';
+            TableRelation = "G/L Account" WHERE("Account Type" = CONST(Posting), Blocked = CONST(false));
+            DataClassification = CustomerContent;
+        }
+        field(9; "Security Refund Document Type"; Text[60])
+        {
+            Caption = 'Security Refund Document Type';
+            DataClassification = CustomerContent;
+        }
     }
 
     keys
