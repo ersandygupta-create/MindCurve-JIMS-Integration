@@ -6,15 +6,14 @@ codeunit 50101 "E3 Reversal Silent Context"
         TempCapturedReversalEntry: Record "Reversal Entry" temporary;
         SilentMode: Boolean;
         CapturedEntries: Boolean;
+        BeforeReverseFired: Boolean;
+        AfterInsertFired: Boolean;
 
     procedure SetSilentMode(EnableSilent: Boolean)
     begin
         SilentMode := EnableSilent;
-        if EnableSilent then begin
-            TempCapturedReversalEntry.Reset();
-            TempCapturedReversalEntry.DeleteAll();
-            CapturedEntries := false;
-        end;
+        if EnableSilent then
+            ResetState();
     end;
 
     procedure IsSilentMode(): Boolean
@@ -27,6 +26,16 @@ codeunit 50101 "E3 Reversal Silent Context"
         exit(CapturedEntries);
     end;
 
+    procedure WasBeforeReverseFired(): Boolean
+    begin
+        exit(BeforeReverseFired);
+    end;
+
+    procedure WasAfterInsertFired(): Boolean
+    begin
+        exit(AfterInsertFired);
+    end;
+
     procedure GetCapturedEntries(var TargetTempReversalEntry: Record "Reversal Entry" temporary)
     begin
         TargetTempReversalEntry.Reset();
@@ -36,40 +45,47 @@ codeunit 50101 "E3 Reversal Silent Context"
         if TempCapturedReversalEntry.FindSet() then
             repeat
                 TargetTempReversalEntry := TempCapturedReversalEntry;
-                TargetTempReversalEntry.Insert();
+                if not TargetTempReversalEntry.Insert() then
+                    TargetTempReversalEntry.Modify();
             until TempCapturedReversalEntry.Next() = 0;
     end;
 
     procedure ClearCapturedEntries()
     begin
+        ResetState();
+    end;
+
+    local procedure ResetState()
+    begin
         TempCapturedReversalEntry.Reset();
         TempCapturedReversalEntry.DeleteAll();
         CapturedEntries := false;
+        BeforeReverseFired := false;
+        AfterInsertFired := false;
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"Reversal Entry", 'OnAfterInsertReversalEntry', '', false, false)]
     local procedure HandleOnAfterInsertReversalEntry(
-    Number: Integer;
-    RevType: Option;
-    var NextLineNo: Integer;
-    var TempReversalEntry: Record "Reversal Entry" temporary)
+        Number: Integer;
+        RevType: Option;
+        var NextLineNo: Integer;
+        var TempReversalEntry: Record "Reversal Entry" temporary)
     begin
         if not SilentMode then
             exit;
 
-        TempCapturedReversalEntry.Reset();
-        TempCapturedReversalEntry.DeleteAll();
+        AfterInsertFired := true;
 
         TempReversalEntry.Reset();
         if TempReversalEntry.FindSet() then
             repeat
                 TempCapturedReversalEntry := TempReversalEntry;
-                TempCapturedReversalEntry.Insert();
+                if not TempCapturedReversalEntry.Insert() then
+                    TempCapturedReversalEntry.Modify();
             until TempReversalEntry.Next() = 0;
 
         CapturedEntries := not TempCapturedReversalEntry.IsEmpty();
     end;
-
 
     [EventSubscriber(ObjectType::Table, Database::"Reversal Entry", 'OnBeforeReverseEntries', '', false, false)]
     local procedure HandleOnBeforeReverseEntries(
@@ -83,6 +99,7 @@ codeunit 50101 "E3 Reversal Silent Context"
         if not SilentMode then
             exit;
 
+        BeforeReverseFired := true;
         HideWarningDialogs := true;
         IsHandled := true;
     end;

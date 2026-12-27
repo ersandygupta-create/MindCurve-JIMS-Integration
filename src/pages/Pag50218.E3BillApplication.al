@@ -365,12 +365,12 @@ page 50218 "E3 Bill Application List"
                 trigger OnAction()
                 var
                     CustLedgerEntry: Record "Cust. Ledger Entry";
-                    ReversalMgt: Codeunit "Cust. Ledger Reversal Mgt.";
+                    ReversalMgt: Codeunit "Cust. Ledger Reversal ";
                     DocNo: Code[20];
                     CustomerNo: Code[20];
                     ReversedCount: Integer;
                 begin
-                    //   RunApplyReport(Rec."Customer Code", rec."Receipt No.", true, false);
+                    RunApplyReport(Rec."Customer Code", rec."Receipt No.", true, false);
                     // CustLedgerEntry.Reset();
                     // CustLedgerEntry.SetRange("Document No.", rec."Bill No");
                     // if CustLedgerEntry.FindSet() then begin

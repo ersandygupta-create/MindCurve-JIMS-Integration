@@ -66,6 +66,33 @@ pageextension 50006 "E3 HIS Cust. Ledger Entries" extends "Customer Ledger Entri
                 Editable = false;
             }
         }
+
+    }
+    actions
+    {
+        addlast(processing)
+        {
+            action(TestReverseEntry)
+            {
+                ApplicationArea = All;
+                Caption = 'Reverse Transaction (Custom)';
+                Image = ReverseRegister;
+                ToolTip = 'Test custom reversal of the transaction associated with this Customer Ledger Entry.';
+                Enabled = not Rec.Reversed;
+
+                trigger OnAction()
+                var
+                    CustLedgerReversalMgt: Codeunit "Cust. Ledger Reversal Mgt.";
+                begin
+                    if not Confirm('Do you want to reverse Transaction No. %1 for Entry No. %2?', false, Rec."Transaction No.", Rec."Entry No.") then
+                        exit;
+
+                    CustLedgerReversalMgt.ReverseCustLedgerEntryInBackground(Rec."Entry No.", true);
+                    CurrPage.Update(false);
+                    Message('Transaction %1 reversed successfully.', Rec."Transaction No.");
+                end;
+            }
+        }
     }
     trigger OnOpenPage()
     var

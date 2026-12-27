@@ -578,13 +578,13 @@ tableextension 50005 "E3 HIS Purchase Header" extends "Purchase Header"
     var
         VoucherType: Record "E3 Voucher Type";
     begin
-        If ("GRN Voucher Type Name") = '' then begin
-            VoucherType.Reset();
-            VoucherType.SetRange("GRN Voucher Type Code", rec."Voucher Type");
-            if VoucherType.Find('-') then
-                "GRN Voucher Type Name" := VoucherType."GRN Voucher Type Name"
-            else
-                Error('Voucher Type Name can n''t be bkank');
-        end;
+        // If ("GRN Voucher Type Name") = '' then begin
+        //     VoucherType.Reset();
+        //     VoucherType.SetRange("GRN Voucher Type Code", rec."Voucher Type");
+        //     if VoucherType.Find('-') then
+        //         "GRN Voucher Type Name" := VoucherType."GRN Voucher Type Name"
+        //     else
+        //         Error('Voucher Type Name can n''t be blank');
+        // end;
     end;
 }
