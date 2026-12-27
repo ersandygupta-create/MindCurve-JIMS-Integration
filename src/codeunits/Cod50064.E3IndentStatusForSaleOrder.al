@@ -112,7 +112,7 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
                     ItemObj.Add('uom', IndentLine."Unit of Measure");
 
                     // Send Decimal as JSON number
-                    ItemObj.Add('qty', IndentLine."Requested Qty");
+                    ItemObj.Add('qty', IndentLine."Requested Qty" * IndentLine."Qty Per Purch. Unit of Measure");
 
                     ItemObj.Add('indentnumber', IndentLine."Document No.");
                     ItemObj.Add('indentserialnumber', Format(IndentLine."Entry No."));
@@ -240,6 +240,7 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
     local procedure IsSalesOrderReleased(IndentLine: Record "E3 Indent Line"): Boolean
     var
         SalesHeader: Record "Sales Header";
+        SalesInvoiceHeader: Record "Sales Invoice Header";
     begin
         if not IndentLine."SO Created" then
             exit(false);
@@ -251,6 +252,10 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
             exit(false);
 
         exit(SalesHeader.Status = SalesHeader.Status::Released);
+
+        SalesInvoiceHeader.SetRange("Order No.", IndentLine."Sales Order No.");
+        exit(not SalesInvoiceHeader.IsEmpty());
+
     end;
 
 }

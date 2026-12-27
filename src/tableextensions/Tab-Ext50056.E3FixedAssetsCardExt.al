@@ -124,6 +124,27 @@ tableextension 50056 "E3 HIS Fixed Asset" extends "Fixed Asset"
                 where(
                     "Asset Item Name Group" = field("Asset Item Name Group"));
         }
+        field(50015; "Receipt No."; Code[20])
+        {
+            Caption = 'Receipt No.';
+            DataClassification = CustomerContent;
+        }
+        field(50016; "Vendor Code"; Code[20])
+        {
+            Caption = 'Vendor Code';
+        }
+        field(50017; "Vendor Name"; Text[100])
+        {
+            Caption = 'Vendor Name';
+        }
+        field(50018; "Challan No."; Code[35])
+        {
+            Caption = 'Challan No.';
+        }
+        field(50019; "Challan Date"; Date)
+        {
+            Caption = 'Challan Date';
+        }
     }
     trigger OnBeforeRename()
     begin
@@ -132,43 +153,43 @@ tableextension 50056 "E3 HIS Fixed Asset" extends "Fixed Asset"
     end;
 
 
-    procedure UpdateAssetsCardName()
-    var
-        AssetItemNameGroup: Record "E3 Asset Item Name Group";
-        GLSetup: Record "General Ledger Setup";
-        DepartmentDimensionValue: Record "Dimension Value";
-        GeneratedName: Text;
-    begin
-        if (Rec."No." = '') or (Rec."Global Dimension 2 Code" = '') or
-           (Rec."Asset Item Name Group" = '')
-        then
-            exit;
+    // procedure UpdateAssetsCardName()
+    // var
+    //     AssetItemNameGroup: Record "E3 Asset Item Name Group";
+    //     GLSetup: Record "General Ledger Setup";
+    //     DepartmentDimensionValue: Record "Dimension Value";
+    //     GeneratedName: Text;
+    // begin
+    //     if (Rec."No." = '') or (Rec."Global Dimension 2 Code" = '') or
+    //        (Rec."Asset Item Name Group" = '')
+    //     then
+    //         exit;
 
-        if not AssetItemNameGroup.Get(Rec."Asset Item Name Group") then
-            exit;
+    //     if not AssetItemNameGroup.Get(Rec."Asset Item Name Group") then
+    //         exit;
 
-        if AssetItemNameGroup.Description = '' then
-            exit;
+    //     if AssetItemNameGroup.Description = '' then
+    //         exit;
 
-        if not GLSetup.Get() then
-            exit;
+    //     if not GLSetup.Get() then
+    //         exit;
 
-        if not DepartmentDimensionValue.Get(GLSetup."Global Dimension 2 Code", Rec."Global Dimension 2 Code") then
-            exit;
+    //     if not DepartmentDimensionValue.Get(GLSetup."Global Dimension 2 Code", Rec."Global Dimension 2 Code") then
+    //         exit;
 
-        if DepartmentDimensionValue.Name = '' then
-            exit;
+    //     if DepartmentDimensionValue.Name = '' then
+    //         exit;
 
-        GeneratedName := StrSubstNo('%1/%2/%3/%4/%5/ (%6)',
-    CopyStr(CompanyName(), 1, 2),
-    DepartmentDimensionValue.Name,
-    AssetItemNameGroup.Description,
-    Rec."No.",
-    Date2DMY(WorkDate(), 3),
-    UpperCase(Rec."Serial No."));
+    //     GeneratedName := StrSubstNo('%1/%2/%3/%4/%5/ (%6)',
+    // CopyStr(CompanyName(), 1, 2),
+    // DepartmentDimensionValue.Name,
+    // AssetItemNameGroup.Description,
+    // Rec."No.",
+    // Date2DMY(WorkDate(), 3),
+    // UpperCase(Rec."Serial No."));
 
-        Rec."Assets Name" := CopyStr(GeneratedName, 1, MaxStrLen(Rec."Assets Name"));
-    end;
+    //     Rec."Assets Name" := CopyStr(GeneratedName, 1, MaxStrLen(Rec."Assets Name"));
+    // end;
 
     procedure GetQRCodeCaption(): Text
     begin

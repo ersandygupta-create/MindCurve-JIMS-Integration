@@ -11,6 +11,14 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
         {
             Editable = CanEditPurchaseVendor or (Rec."Buy-from Vendor Name" = '');
         }
+        modify("Vendor Invoice No.")
+        {
+            Editable = CanEditInvoiceDetails;
+        }
+        modify("Document Date")
+        {
+            Editable = CanEditInvoiceDetails;
+        }
         addlast(General)
         {
             field("Store Name"; Rec."Store Name")
@@ -56,6 +64,20 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
                     Caption = 'JIMS Due Date';
                     ApplicationArea = All;
                     ToolTip = 'Specifies when the invoice is due. The program calculates the date using the Payment Terms Code and Document Date fields.';
+                }
+                field(EditableVendorInvoiceNo; Rec."Vendor Invoice No.")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Vendor Invoice No.';
+                    Editable = CanEditInvoiceDetails and not Rec."Self-Billing Invoice";
+                    ToolTip = 'Specifies the invoice number provided by the vendor.';
+                }
+                field(EditableDocumentDate; Rec."Document Date")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Document Date';
+                    Editable = CanEditInvoiceDetails;
+                    ToolTip = 'Specifies the document date of the vendor invoice.';
                 }
             }
         }
@@ -251,6 +273,8 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
     trigger OnAfterGetCurrRecord()
     begin
         CanEditBillHandlingHeader := not Rec."Bill Handling Invoice Created";
+        CanEditInvoiceDetails := not Rec."Submit to Finance";
+
     end;
 
     trigger OnOpenPage()
@@ -264,5 +288,7 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
     var
         CanEditPurchaseVendor: Boolean;
         CanEditBillHandlingHeader: Boolean;
+        CanEditInvoiceDetails: Boolean;
+
 
 }

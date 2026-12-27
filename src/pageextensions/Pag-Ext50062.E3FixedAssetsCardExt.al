@@ -62,12 +62,12 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                     ToolTip = 'Specifies the asset item name group.';
                     Lookup = true;
 
-                    trigger OnValidate()
-                    begin
-                        Rec."Asset Item Sub Group" := '';
-                        Rec.UpdateAssetsCardName();
-                        CurrPage.Update(false);
-                    end;
+                    // trigger OnValidate()
+                    // begin
+                    //     Rec."Asset Item Sub Group" := '';
+                    //     Rec.UpdateAssetsCardName();
+                    //     CurrPage.Update(false);
+                    // end;
                 }
                 field("Asset Item Sub Group"; Rec."Asset Item Sub Group")
                 {
@@ -128,17 +128,52 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                     Caption = 'User Department';
                     ToolTip = 'Specifies a value dept code field.';
 
-                    trigger OnValidate()
-                    begin
-                        Rec.UpdateAssetsCardName();
-                        CurrPage.Update(false);
-                    end;
+                    // trigger OnValidate()
+                    // begin
+                    //     Rec.UpdateAssetsCardName();
+                    //     CurrPage.Update(false);
+                    // end;
                 }
                 field("Assets Name"; Rec."Assets Name")
                 {
                     ApplicationArea = All;
                     Caption = 'Assets Card Name';
                     ToolTip = 'Specifies the asset name.';
+                }
+                field("Receipt No."; Rec."Receipt No.")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                    ToolTip = 'Specifies the number of the involved entry or record, according to the specified number series.';
+                }
+                field("Vendor Code"; Rec."Vendor Code")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Vendor Code';
+                    Editable = false;
+                    ToolTip = 'Specifies the vendor code.';
+                }
+
+                field("Vendor Name"; Rec."Vendor Name")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Vendor Name';
+                    Editable = false;
+                    ToolTip = 'Specifies the vendor name.';
+                }
+                field("Challan No."; Rec."Challan No.")
+                {
+                    ApplicationArea = All;
+                    Caption = 'Challan No.';
+                    Editable = false;
+                    ToolTip = 'Specifies the challan number.';
+                }
+                field("Challan Date"; Rec."Challan Date")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                    Caption = 'Challan Date';
+                    ToolTip = 'Specifies the challan date.';
                 }
             }
             part("Fixed Asset Transfer List"; "E3 Fixed Asset Transfer List")
@@ -170,6 +205,7 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
                 Image = Print;
                 Promoted = true;
                 PromotedCategory = Process;
+                Visible = false;
                 ToolTip = 'Opens the QR code print report for the current fixed asset.';
 
                 trigger OnAction()
@@ -195,9 +231,9 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
         if not Rec.WritePermission() then
             exit;
 
-        Rec.UpdateAssetsCardName();
-        if Rec."Assets Name" <> '' then
-            Rec.Modify(true);
+        // Rec.UpdateAssetsCardName();
+        // if Rec."Assets Name" <> '' then
+        //     Rec.Modify(true);
     end;
 
     trigger OnAfterGetRecord()

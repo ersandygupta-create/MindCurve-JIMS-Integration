@@ -320,7 +320,7 @@ page 50280 "E3 Capitalization Lines"
             action(MasterReview)
             {
                 ApplicationArea = All;
-                Caption = 'Master Review';
+                Caption = 'Item Master Review';
                 Image = Item;
                 Promoted = true;
                 PromotedCategory = Process;

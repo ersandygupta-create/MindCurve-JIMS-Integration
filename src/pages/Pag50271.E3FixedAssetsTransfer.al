@@ -22,21 +22,25 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("Transfer Date"; Rec."Transfer Date")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the transfer date.';
                 }
                 field("Fixed Assets No"; Rec."Fixed Assets No")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the fixed asset number.';
                 }
                 field("Shortcut Dimension 1 Code"; Rec."Shortcut Dimension 1 Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the business unit dimension code.';
                 }
                 field("From FA Location Code"; Rec."From FA Location Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     Visible = false;
                     ToolTip = 'Specifies the source fixed asset location code.';
                 }
@@ -50,6 +54,7 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("From Building Code"; Rec."From Building Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the source building code.';
                 }
                 field("From Building Name"; Rec."From Building Name")
@@ -61,6 +66,7 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("From Room/Ward No. Code"; Rec."From Room/Ward No. Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the source room or ward code.';
                 }
                 field("From Room/Ward No. Name"; Rec."From Room/Ward No. Name")
@@ -72,6 +78,7 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("To Building Code"; Rec."To Building Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the destination building code.';
                 }
                 field("To Building Name"; Rec."To Building Name")
@@ -83,6 +90,7 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("To Room/Ward No. Code"; Rec."To Room/Ward No. Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the destination room or ward code.';
                 }
                 field("To Room/Ward No. Name"; Rec."To Room/Ward No. Name")
@@ -94,6 +102,7 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("To FA Location Code"; Rec."To FA Location Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the destination fixed asset location code.';
                 }
                 field("To FA Location Name"; Rec."To FA Location Name")
@@ -105,16 +114,19 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("From Department"; Rec."From Department")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the source department.';
                 }
                 field("To Department"; Rec."To Department")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the destination department.';
                 }
                 field("From Custodian Code"; Rec."From Custodian Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the source custodian code.';
                 }
                 field("From Custodian Name"; Rec."From Custodian Name")
@@ -132,6 +144,7 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("To Custodian Code"; Rec."To Custodian Code")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     ToolTip = 'Specifies the destination custodian code.';
                 }
                 field("To Custodian Name"; Rec."To Custodian Name")
@@ -149,6 +162,7 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("Assets Name"; Rec."Assets Name")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     Caption = 'Asset Sticker';
                     Visible = true;
                     ToolTip = 'Specifies the asset name.';
@@ -156,6 +170,7 @@ page 50271 "E3 Fixed Asset Transfer List"
                 field("Indent Booklet No."; Rec."Indent Booklet No.")
                 {
                     ApplicationArea = All;
+                    Editable = IsLineEditable;
                     Caption = 'Indent Booklet No.';
                     ToolTip = 'Specifies the Indent Booklet No.';
                 }
@@ -204,4 +219,17 @@ page 50271 "E3 Fixed Asset Transfer List"
             }
         }
     }
+    trigger OnAfterGetRecord()
+    begin
+        IsLineEditable := not Rec.IsPosted;
+    end;
+
+    trigger OnNewRecord(BelowxRec: Boolean)
+    begin
+        IsLineEditable := true;
+    end;
+
+    var
+        IsLineEditable: Boolean;
+
 }

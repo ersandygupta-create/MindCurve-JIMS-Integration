@@ -19,7 +19,7 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         SourceLine.Get(CapitalizationLine."Entry No.");
         if SourceLine."Reference Asset No." <> '' then begin
             FixedAsset.Get(SourceLine."Reference Asset No.");
-            UpdateAssetName(FixedAsset);
+            //UpdateAssetName(FixedAsset);
             FixedAsset.Modify(true);
             exit;
         end;
@@ -55,6 +55,7 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         FixedAsset.Validate(Description, AssetDescription);
         FixedAsset.Validate("FA Class Code", FASubclass."FA Class Code");
         FixedAsset.Validate("FA Subclass Code", FASubclass.Code);
+        FixedAsset."Receipt No." := SourceLine."Receipt No.";
         FixedAsset.Validate("Serial No.", SourceLine."Serial No.");
         FixedAsset.Validate("Model No.", SourceLine."Model No.");
         FixedAsset.Validate("Location Code", SourceLine."Location Code");
@@ -70,12 +71,17 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         FixedAsset.Validate("Asset Item Category", SourceLine."Asset Item Category");
         FixedAsset.Validate("Asset Item Name Group", SourceLine."Asset Item Name Group");
         FixedAsset.Validate("Asset Item Sub Group", SourceLine."Asset Item Sub Group");
+        FixedAsset.Validate("Vendor Code", SourceLine."Vendor Code");
+        FixedAsset.Validate("Vendor Name", SourceLine."Vendor Name");
+        FixedAsset.Validate("Challan No.", SourceLine."Challan No.");
+        FixedAsset.Validate("Challan Date", SourceLine."Challan Date");
+        FixedAsset."Assets Name" := SourceLine."Assets Name";
         //FixedAsset."Gen. Prod. Posting Group" := SourceLine."Gen. Prod. Posting Group";
         FixedAsset.Insert(true);
 
         FixedAsset.Validate("Global Dimension 1 Code", SourceLine."Unit Code");
         FixedAsset.Validate("Global Dimension 2 Code", SourceLine."Dept Code");
-        UpdateAssetName(FixedAsset);
+        //UpdateAssetName(FixedAsset);
         FixedAsset.Modify(true);
 
         SetDepreciationStartingDate(FixedAsset."No.", SourceLine, FASubclass."Default FA Posting Group");
@@ -85,32 +91,32 @@ codeunit 50071 "E3 Create Capital. Asset Mgmt."
         SourceLine.Modify(true);
     end;
 
-    local procedure UpdateAssetName(var FixedAsset: Record "Fixed Asset")
-    var
-        AssetItemNameGroup: Record "E3 Asset Item Name Group";
-        GLSetup: Record "General Ledger Setup";
-        DepartmentDimensionValue: Record "Dimension Value";
-        AssetName: Text;
-        DepartmentName: Text;
-    begin
-        AssetName := FixedAsset.Description;
-        if FixedAsset."Asset Item Name Group" <> '' then
-            if AssetItemNameGroup.Get(FixedAsset."Asset Item Name Group") then
-                if AssetItemNameGroup.Description <> '' then
-                    AssetName := AssetItemNameGroup.Description;
+    // local procedure UpdateAssetName(var FixedAsset: Record "Fixed Asset")
+    // var
+    //     AssetItemNameGroup: Record "E3 Asset Item Name Group";
+    //     GLSetup: Record "General Ledger Setup";
+    //     DepartmentDimensionValue: Record "Dimension Value";
+    //     AssetName: Text;
+    //     DepartmentName: Text;
+    // begin
+    //     AssetName := FixedAsset.Description;
+    //     if FixedAsset."Asset Item Name Group" <> '' then
+    //         if AssetItemNameGroup.Get(FixedAsset."Asset Item Name Group") then
+    //             if AssetItemNameGroup.Description <> '' then
+    //                 AssetName := AssetItemNameGroup.Description;
 
-        if FixedAsset."Global Dimension 2 Code" <> '' then begin
-            GLSetup.Get();
-            if DepartmentDimensionValue.Get(GLSetup."Global Dimension 2 Code", FixedAsset."Global Dimension 2 Code") then
-                DepartmentName := DepartmentDimensionValue.Name;
-        end;
+    //     if FixedAsset."Global Dimension 2 Code" <> '' then begin
+    //         GLSetup.Get();
+    //         if DepartmentDimensionValue.Get(GLSetup."Global Dimension 2 Code", FixedAsset."Global Dimension 2 Code") then
+    //             DepartmentName := DepartmentDimensionValue.Name;
+    //     end;
 
-        FixedAsset.Validate("Assets Name", CopyStr(
-            StrSubstNo('%1/%2/%3/%4/%5 (%6)', CompanyName(), DepartmentName, AssetName,
-                FixedAsset."No.", Date2DMY(WorkDate(), 3), UpperCase(FixedAsset."Serial No.")),
-            1, MaxStrLen(FixedAsset."Assets Name")));
+    //     FixedAsset.Validate("Assets Name", CopyStr(
+    //         StrSubstNo('%1/%2/%3/%4/%5 (%6)', CompanyName(), DepartmentName, AssetName,
+    //             FixedAsset."No.", Date2DMY(WorkDate(), 3), UpperCase(FixedAsset."Serial No.")),
+    //         1, MaxStrLen(FixedAsset."Assets Name")));
 
-    end;
+    // end;
 
     local procedure SetDepreciationStartingDate(AssetNo: Code[20]; SourceLine: Record "E3 Capitalization Line"; DefaultPostingGroup: Code[20])
     var

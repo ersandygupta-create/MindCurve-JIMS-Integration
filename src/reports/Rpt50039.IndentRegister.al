@@ -16,12 +16,8 @@ report 50039 "Indent Register"
             {
 
             }
-            column(FromDate; FromDateFilter)
-            {
-            }
-            column(ToDate; ToDateFilter)
-            {
-            }
+            column(RequestDateFilter; RequestDateFilter)
+            { }
             column(StatusFilter; StatusFilter)
             {
             }
@@ -101,8 +97,7 @@ report 50039 "Indent Register"
 
             trigger OnPreDataItem()
             begin
-                FromDateFilter := GetRangeMin("Request Date");
-                ToDateFilter := GetRangeMax("Request Date");
+                RequestDateFilter := GetFilter("Request Date");
                 StatusFilter := GetFilter("Status");
             end;
 
@@ -149,9 +144,7 @@ report 50039 "Indent Register"
         Indentor: Label 'Indenter';
         ApprovedBy: Label 'Approved By';
         Status: Label 'Status';
-        RequestDate: Date;
-        FromDateFilter: Date;
-        ToDateFilter: Date;
+        RequestDateFilter: Text;
         StatusFilter: Text;
 
 }
