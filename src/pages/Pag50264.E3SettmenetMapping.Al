@@ -46,6 +46,16 @@ page 50264 "E3 Settlement Mapping Setup"
                     ApplicationArea = All;
                     ToolTip = 'Specifies the G/L Account for TPA Account.';
                 }
+                field("Inter Company Account"; Rec."Inter Company Account")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Inter Company Account';
+                }
+                field("Security Refunf Document Type"; Rec."Security Refund Document Type")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Security Refund Document Type';
+                }
             }
 
         }

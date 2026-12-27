@@ -111,5 +111,11 @@ tableextension 50003 "E3 HIS G/L Entry" extends "G/L Entry"
             Caption = 'Med Refund created';
             DataClassification = CustomerContent;
         }
+        field(50123; "IPD Security Refund created"; Boolean)
+        {
+            Caption = 'IPD Security Refund created';
+            DataClassification = CustomerContent;
+        }
+
     }
 }
