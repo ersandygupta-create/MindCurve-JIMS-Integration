@@ -59,14 +59,6 @@ pageextension 50015 "E3 HIS Purch. Invoice Subform" extends "Purch. Invoice Subf
         {
             Editable = CanEditBillHandlingLine;
         }
-        modify("Line Discount %")
-        {
-            Editable = CanEditBillHandlingLine;
-        }
-        modify("Line Discount Amount")
-        {
-            Editable = CanEditBillHandlingLine;
-        }
         modify("Line Amount")
         {
             Editable = CanEditBillHandlingLine;
