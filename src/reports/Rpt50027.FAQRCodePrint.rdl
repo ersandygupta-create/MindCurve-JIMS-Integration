@@ -133,23 +133,11 @@ End Function
   <DataSets>
     <DataSet Name="DataSet_Result">
       <Fields>
-        <Field Name="No_">
-          <DataField>No_</DataField>
-        </Field>
         <Field Name="Assets_Name">
           <DataField>Assets_Name</DataField>
         </Field>
-        <Field Name="Description">
-          <DataField>Description</DataField>
-        </Field>
-        <Field Name="FA_Location_Code">
-          <DataField>FA_Location_Code</DataField>
-        </Field>
         <Field Name="QR_Code">
           <DataField>QR_Code</DataField>
-        </Field>
-        <Field Name="Depreciation_Starting_Date">
-          <DataField>Depreciation_Starting_Date</DataField>
         </Field>
       </Fields>
       <Query>

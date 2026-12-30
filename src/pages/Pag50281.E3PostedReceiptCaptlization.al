@@ -236,10 +236,13 @@ page 50281 "Posted Purchase Receipts Capt."
                     CapitalizationLine: Record "E3 Capitalization Line";
                     StartCapitalization: Codeunit "E3 Start Capitalization";
                     PurchRecHeader: Record "Purch. Rcpt. Header";
+                    ConfirmStartCapitalizationQst: Label 'Start the capitalization process for posted purchase receipt %1?', Comment = '%1 = Posted purchase receipt number';
                 begin
                     if PurchRecHeader.Get(Rec."No.") then
                         if not PurchRecHeader."Capex Order" then
                             Error('Capex Order must be enabled before starting capitalization.');
+                    if not Confirm(ConfirmStartCapitalizationQst, false, Rec."No.") then
+                        exit;
                     StartCapitalization.CreateLines(Rec, CapitalizationLine);
                     Page.Run(Page::"E3 Capitalization Lines", CapitalizationLine);
                 end;

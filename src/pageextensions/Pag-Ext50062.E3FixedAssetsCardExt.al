@@ -201,25 +201,29 @@ pageextension 50062 "E3 HIS Fixed Assets Card" extends "Fixed Asset Card"
             action(PrintFAQRCode)
             {
                 ApplicationArea = All;
-                Caption = 'Print FA QR Code';
+                Caption = 'Reprint Asset Sticker';
                 Image = Print;
                 Promoted = true;
                 PromotedCategory = Process;
-                Visible = false;
-                ToolTip = 'Opens the QR code print report for the current fixed asset.';
+                ToolTip = 'Reprints the sticker for the current transfer line on this fixed asset.';
 
                 trigger OnAction()
                 var
-                    FixedAsset: Record "Fixed Asset";
-                    SaveAssetBeforePrintingErr: Label 'Save the fixed asset before printing its QR code.';
+                    SelectedTransfer: Record "E3 Fixed Asset Transfer";
+                    AssetTransfer: Record "E3 Fixed Asset Transfer";
+                    SelectTransferErr: Label 'Select a saved transfer line for this fixed asset before reprinting its sticker.';
                 begin
-                    if (Rec."No." = '') or (not FixedAsset.Get(Rec."No.")) then
-                        Error(SaveAssetBeforePrintingErr);
+                    CurrPage."Fixed Asset Transfer List".Page.GetRecord(SelectedTransfer);
+                    if (Rec."No." = '') or (not AssetTransfer.Get(SelectedTransfer."Entry No.")) then
+                        Error(SelectTransferErr);
+                    if AssetTransfer."Fixed Assets No" <> Rec."No." then
+                        Error(SelectTransferErr);
 
-                    FixedAsset.SetRange("No.", Rec."No.");
-                    Report.Run(Report::"Fixed Assets QR Code Print", false, false, FixedAsset);
+                    AssetTransfer.TestField("Asset Sticker Name");
+                    AssetTransfer.SetRange("Entry No.", AssetTransfer."Entry No.");
+                    AssetTransfer.SetRange("Fixed Assets No", Rec."No.");
+                    Report.Run(Report::"Fixed Assets QR Code Print", false, false, AssetTransfer);
                 end;
-
             }
         }
     }

@@ -1,7 +1,7 @@
 report 50027 "Fixed Assets QR Code Print"
 {
     ApplicationArea = All;
-    Caption = 'FA QR Code Print';
+    Caption = 'Reprint Asset Sticker';
     UsageCategory = ReportsAndAnalysis;
     DefaultLayout = RDLC;
     RDLCLayout = './src/reports/Rpt50027.FAQRCodePrint.rdl';
@@ -9,72 +9,41 @@ report 50027 "Fixed Assets QR Code Print"
 
     dataset
     {
-        dataitem(FixedAsset; "Fixed Asset")
+        dataitem(AssetTransfer; "E3 Fixed Asset Transfer")
         {
-            DataItemTableView = sorting("No.");
-            RequestFilterFields = "No.";
-            column(No_; "No.")
-            {
+            DataItemTableView = sorting("Entry No.") where("Fixed Assets No" = filter(<> ''), "Asset Sticker Name" = filter(<> ''));
+            RequestFilterFields = "Entry No.", "Fixed Assets No";
 
-            }
-            column(Assets_Name; "Assets Name")
+            column(Assets_Name; "Asset Sticker Name")
             {
-
             }
-            column(Description; Description)
+            column(QR_Code; QRCodeImage)
             {
-
             }
-            column(FA_Location_Code; "FA Location Code")
-            {
 
-            }
-            column(QR_Code; "QR Code")
-            {
+            trigger OnAfterGetRecord()
+            var
+                FixedAsset: Record "Fixed Asset";
+                SwissQRHelper: Codeunit "Swiss QR Code Helper";
+                TempBlob: Codeunit "Temp Blob";
+                Base64Convert: Codeunit "Base64 Convert";
+                QRCodeStream: InStream;
+                QRCodeText: Text;
+            begin
+                QRCodeText := "Fixed Assets No";
+                FixedAsset.SetLoadFields(Description);
+                if FixedAsset.Get("Fixed Assets No") then
+                    if FixedAsset.Description <> '' then
+                        QRCodeText := StrSubstNo('%1-%2', "Fixed Assets No", FixedAsset.Description);
 
-            }
-            dataitem("FA Depreciation Book"; "FA Depreciation Book")
-            {
-                DataItemLink = "FA No." = field("No.");
-                DataItemLinkReference = FixedAsset;
-                column(Depreciation_Starting_Date; "Depreciation Starting Date")
-                {
+                SwissQRHelper.GenerateQRCodeImage(QRCodeText, TempBlob);
+                TempBlob.CreateInStream(QRCodeStream);
+                QRCodeImage := Base64Convert.ToBase64(QRCodeStream);
+            end;
 
-                }
-            }
         }
     }
-    requestpage
-    {
-        AboutTitle = 'Teaching tip title';
-        AboutText = 'Teaching tip content';
-        layout
-        {
-            // area(Content)
-            // {
-            //     group(GroupName)
-            //     {
-            //         field(Name; SourceExpression)
-            //         {
-
-            //         }
-        }
-        //}
-        //}
-
-        actions
-        {
-            // area(processing)
-            // {
-            //     action(LayoutName)
-            //     {
-
-            //     }
-        }
-    }
-    // }
-
 
     var
-        myInt: Integer;
+        QRCodeImage: Text;
 }
