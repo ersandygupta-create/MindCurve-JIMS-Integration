@@ -107,7 +107,7 @@ codeunit 50062 "E3 Canceled Indent Status Mgmt"
                     ItemObj.Add('status', 'Cancelled');
                     ItemObj.Add('remark', IndentLine."Cancel Indent Remark");
                     ItemObj.Add('uom', IndentLine."Unit of Measure");
-                    ItemObj.Add('qty', IndentLine."Requested Qty");
+                    ItemObj.Add('qty', IndentLine."Requested Qty" * IndentLine."Qty Per Purch. Unit of Measure");
                     ItemObj.Add('indentnumber', IndentLine."Document No.");
                     ItemObj.Add('indentserialnumber', Format(IndentLine."Entry No."));
 
