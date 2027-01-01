@@ -678,7 +678,10 @@ table 50062 "E3 GRN Work Sheet"
             "GRN Date" := Today;
 
         if "V Prefix" = '' then
-            "V Prefix" := CopyStr(Format(Date2DMY(Today(), 3)), 3, 2);
+            if Date2DMY(Today(), 2) >= 4 then
+                "V Prefix" := CopyStr(Format(Date2DMY(Today(), 3)), 3, 2)
+            else
+                "V Prefix" := CopyStr(Format(Date2DMY(Today(), 3) - 1), 3, 2);
 
         //Rec.TestField("Invoice Qty");
         Rec."GRN Date" := WorkDate();
