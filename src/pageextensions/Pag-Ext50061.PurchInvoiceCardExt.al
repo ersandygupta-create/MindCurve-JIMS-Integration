@@ -63,6 +63,7 @@ pageextension 50061 "E3 HIS Purchase Invoice Card" extends "Purchase Invoice"
                 {
                     Caption = 'JIMS Due Date';
                     ApplicationArea = All;
+                    Editable = Rec."Submit to Finance";
                     ToolTip = 'Specifies when the invoice is due. The program calculates the date using the Payment Terms Code and Document Date fields.';
                 }
                 field(EditableVendorInvoiceNo; Rec."Vendor Invoice No.")

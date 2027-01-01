@@ -290,11 +290,6 @@ page 50254 "E3 All Indent List"
                 begin
                     CurrPage.SetSelectionFilter(SelectedIndentLine);
 
-                    // if SelectedIndentLine."SNo." <> 0 then
-                    //     Error('S.No. cannot be 0. Please select a valid indent line.');
-                    if SelectedIndentLine."Cancel Indent Remark" = '' then
-                        Error('Cancel Indent Line Remarks can not blank');
-
                     if SelectedIndentLine.IsEmpty() then
                         Error('Please select at least one indent line.');
 
@@ -310,7 +305,8 @@ page 50254 "E3 All Indent List"
 
                     if SelectedIndentLine.FindSet() then
                         repeat
-                            if (SelectedIndentLine."Cancel Indent Remark" = '') or
+                            if SelectedIndentLine.IsSent or
+                               (SelectedIndentLine."Cancel Indent Remark" = '') or
                                (SelectedIndentLine."SNo." = 0)
                             then
                                 SkippedCount += 1
@@ -323,8 +319,10 @@ page 50254 "E3 All Indent List"
                                     FailedCount += 1;
                         until SelectedIndentLine.Next() = 0;
 
+                    CurrPage.Update(false);
+
                     Message(
-                        'JIMS processing completed.\Successfully sent: %1\Failed: %2\Skipped (blank remark or SNo. = 0): %3',
+                        'JIMS processing completed.\Successfully sent: %1\Failed: %2\Skipped (already sent, blank remark, or SNo. = 0): %3',
                         SentCount,
                         FailedCount,
                         SkippedCount);

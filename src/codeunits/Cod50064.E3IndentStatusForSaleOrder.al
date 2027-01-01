@@ -248,14 +248,12 @@ codeunit 50064 "E3 Indent Status SO Mgmt."
         if IndentLine."Sales Order No." = '' then
             exit(false);
 
-        if not SalesHeader.Get(SalesHeader."Document Type"::Order, IndentLine."Sales Order No.") then
-            exit(false);
-
-        exit(SalesHeader.Status = SalesHeader.Status::Released);
+        if SalesHeader.Get(SalesHeader."Document Type"::Order, IndentLine."Sales Order No.") then
+            exit(SalesHeader.Status = SalesHeader.Status::Released);
 
         SalesInvoiceHeader.SetRange("Order No.", IndentLine."Sales Order No.");
         exit(not SalesInvoiceHeader.IsEmpty());
-
     end;
+
 
 }

@@ -79,6 +79,18 @@ query 50009 "E3 Indent Cancel API"
             column(response; Response)
             {
             }
+            column(systemCreatedAt; SystemCreatedAt)
+            {
+            }
+            column(systemModifiedAt; SystemModifiedAt)
+            {
+            }
+            column(systemCreatedBy; SystemCreatedBy)
+            {
+            }
+            column(systemModifiedBy; SystemModifiedBy)
+            {
+            }
 
         }
     }

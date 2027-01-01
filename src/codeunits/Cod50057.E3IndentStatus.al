@@ -39,6 +39,13 @@ codeunit 50057 "E3 Indent Status Mgmt."
 
     procedure SendIndentLineDetails(var IndentLineUpdateLog: Record "E3 Indent Line"): Boolean
     var
+        FailureReason: Text;
+    begin
+        exit(SendIndentLineDetails(IndentLineUpdateLog, FailureReason));
+    end;
+
+    procedure SendIndentLineDetails(var IndentLineUpdateLog: Record "E3 Indent Line"; var FailureReason: Text): Boolean
+    var
         HttpWebClient: HttpClient;
         HttpWebContent: HttpContent;
         ContentHeaders: HttpHeaders;
@@ -59,14 +66,20 @@ codeunit 50057 "E3 Indent Status Mgmt."
         J: Integer;
         HasData: Boolean;
     begin
-        if not E3APISetup.Get() then
+        if not E3APISetup.Get() then begin
+            FailureReason := 'Integration API Setup is missing.';
             exit(false);
+        end;
 
-        if not E3APISetup."Integration Enabled" then
+        if not E3APISetup."Integration Enabled" then begin
+            FailureReason := 'Integration Enabled is off.';
             exit(false);
+        end;
 
-        if not E3APISetup."Indent Status API Enabled" then
+        if not E3APISetup."Indent Status API Enabled" then begin
+            FailureReason := 'Indent Status API Enabled is off.';
             exit(false);
+        end;
 
         E3APISetup.TestField("Indent Status API");
 
@@ -138,7 +151,7 @@ codeunit 50057 "E3 Indent Status Mgmt."
                         end;
 
                     ItemObj.Add('uom', IndentLine."Unit of Measure");
-                    ItemObj.Add('qty', GetIndentQty(IndentLine));
+                    ItemObj.Add('qty', GetIndentQty(IndentLine) * IndentLine."Qty Per Purch. Unit of Measure");
                     ItemObj.Add('indentnumber', IndentLine."Document No.");
                     ItemObj.Add(
                         'indentserialnumber',
@@ -149,15 +162,14 @@ codeunit 50057 "E3 Indent Status Mgmt."
                 end;
             until IndentLine.Next() = 0;
 
-        if not HasData then
+        if not HasData then begin
+            FailureReason := 'No eligible pending status lines. Check S.No., Remarks, and whether the linked purchase order is released.';
             exit(false);
+        end;
 
         Clear(RootObj);
         RootObj.Add('header', ItemArray);
         RootObj.WriteTo(ReqPayload);
-
-        if GuiAllowed then
-            Message('Request:\%1', ReqPayload);
 
         HttpWebContent.WriteFrom(ReqPayload);
 
@@ -170,6 +182,7 @@ codeunit 50057 "E3 Indent Status Mgmt."
         RequestMessage.Method := 'POST';
 
         if not HttpWebClient.Send(RequestMessage, ResponseMessage) then begin
+            FailureReason := 'HTTP request failed.';
             IndentLineUpdateLog.IsSent := false;
             IndentLineUpdateLog.Response :=
                 CopyStr(
@@ -181,9 +194,7 @@ codeunit 50057 "E3 Indent Status Mgmt."
         end;
 
         ResponseMessage.Content.ReadAs(JsonResponse);
-
-        if GuiAllowed then
-            Message('Response:\%1', JsonResponse);
+        FailureReason := StrSubstNo('HTTP %1. %2', ResponseMessage.HttpStatusCode(), JsonResponse);
 
         IndentLineUpdateLog.Response :=
             CopyStr(
@@ -227,6 +238,7 @@ codeunit 50057 "E3 Indent Status Mgmt."
                         if IndentLineToMarkSent.FindSet(true) then
                             repeat
                                 if (DelChr(IndentLineToMarkSent.Remarks, '=', ' ') <> '') and
+                                   IsPurchaseOrderReleased(IndentLineToMarkSent) and
                                    (not ShouldSkipFreeQtyLine(IndentLineToMarkSent))
                                 then begin
                                     IndentLineToMarkSent.IsSent := true;
@@ -238,6 +250,7 @@ codeunit 50057 "E3 Indent Status Mgmt."
                                     IndentLineToMarkSent.Modify(true);
                                 end;
                             until IndentLineToMarkSent.Next() = 0;
+                        Clear(FailureReason);
                         exit(true);
                     end;
                 end;

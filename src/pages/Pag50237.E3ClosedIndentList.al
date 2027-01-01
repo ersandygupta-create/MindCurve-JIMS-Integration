@@ -209,34 +209,37 @@ page 50237 "E3 Closed Indent List"
                 var
                     IndentStatusMgmt: Codeunit "E3 Indent Status Mgmt.";
                     IndentLineRec: Record "E3 Indent Line";
+                    CurrentIndentLine: Record "E3 Indent Line";
                     SuccessCount: Integer;
                     AlreadySentCount: Integer;
                     FailedCount: Integer;
                     ErrorMessage: Text;
+                    FailureReason: Text;
                 begin
                     CurrPage.SetSelectionFilter(IndentLineRec);
-
-                    // if IndentLineRec."SNo." <> 0 then
-                    //     Error('S.No. cannot be 0. Please select a valid indent line.');
 
                     if IndentLineRec.IsEmpty() then
                         Error('Please select at least one indent line.');
 
                     if IndentLineRec.FindSet() then
                         repeat
-                            if IndentLineRec."IsSent" then
+                            if not CurrentIndentLine.GetBySystemId(IndentLineRec.SystemId) then
+                                Error('The selected indent line no longer exists. Refresh the page and try again.');
+
+                            if CurrentIndentLine.IsSent then
                                 AlreadySentCount += 1
                             else begin
-                                ClearLastError();
+                                Clear(FailureReason);
 
-                                if IndentStatusMgmt.SendIndentLineDetails(IndentLineRec) then
+                                if IndentStatusMgmt.SendIndentLineDetails(CurrentIndentLine, FailureReason) then
                                     SuccessCount += 1
                                 else begin
                                     FailedCount += 1;
                                     ErrorMessage += StrSubstNo(
-                                        'Indent %1, S.No. %2 failed to send.',
+                                        'Indent %1, S.No. %2 failed to send. %3',
                                         IndentLineRec."Document No.",
-                                        IndentLineRec."SNo.") + '\';
+                                        CurrentIndentLine."SNo.",
+                                        FailureReason) + '\';
                                 end;
                             end;
                         until IndentLineRec.Next() = 0;
