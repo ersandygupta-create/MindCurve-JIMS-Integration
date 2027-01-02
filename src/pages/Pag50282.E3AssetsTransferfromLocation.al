@@ -212,6 +212,8 @@ page 50282 "E3 Asset Transfer"
                     FixedAsset.Validate("Room/Ward No.", Rec."To Room/Ward No. Code");
                     FixedAsset.Validate("Custodian ID", Rec."To Custodian Code");
                     FixedAsset.Validate("Global Dimension 2 Code", Rec."To Department");
+                    FixedAsset."Custodian Name" := Rec."To Custodian Name";
+                    FixedAsset."Name (Head of Department)" := Rec."To Name (Head of Department)";
 
                     FixedAsset.Modify(true);
                     Rec.IsPosted := true;

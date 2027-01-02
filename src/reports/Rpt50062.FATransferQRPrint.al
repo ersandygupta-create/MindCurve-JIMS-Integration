@@ -14,7 +14,7 @@ report 50062 "FA Transfer QR Code Print"
             DataItemTableView = sorting("Entry No.") where("Fixed Assets No" = filter(<> ''));
             RequestFilterFields = "Entry No.", "Fixed Assets No";
 
-            column(Assets_Name; "Assets Name")
+            column(Assets_Name; "Asset Sticker Name")
             {
             }
             column(QR_Code; QRCodeImage)

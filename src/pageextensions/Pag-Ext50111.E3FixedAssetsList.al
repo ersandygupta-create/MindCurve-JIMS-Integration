@@ -9,6 +9,11 @@ pageextension 50111 "E3 Fixed Asset List Ext" extends "Fixed Asset List"
 
         addafter(Description)
         {
+            field("Global Dimension 2 Code"; Rec."Global Dimension 2 Code")
+            {
+                ToolTip = 'Dept Code';
+                ApplicationArea = All;
+            }
             field("Custodian ID"; Rec."Custodian ID")
             {
                 ApplicationArea = All;

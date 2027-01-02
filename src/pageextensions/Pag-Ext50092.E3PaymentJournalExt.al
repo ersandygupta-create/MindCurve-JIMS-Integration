@@ -99,6 +99,8 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
                 begin
                     if Rec."Document No" <> '' then
                         restrict := true;
+                    BeneficiaryNameEnabled := Rec."Document No" = '';
+                    CurrPage.Update(false);
                 end;
             }
             field("Beneficiary Name"; Rec."Beneficiary Name")
@@ -106,6 +108,7 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
                 ToolTip = 'Beneficiary Name';
                 ApplicationArea = All;
                 Editable = IsEditable;
+                Enabled = BeneficiaryNameEnabled;
                 //Editable = blnEdit;
             }
             field(VendorDebitBalanceLCY; VendorDebitBalanceLCY)
@@ -367,6 +370,7 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
     begin
         // Allow the user to enter a new payment journal line.
         IsEditable := true;
+        BeneficiaryNameEnabled := Rec."Document No" = '';
         isEdit := true;
         if restrict then begin
             message('You cannot create a new payment journal line because there is already a line with a Bank pay later/Advance PO process.');
@@ -432,6 +436,7 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
 
         if rec."VLE Doc No." <> '' then
             IsEditable := false;
+        BeneficiaryNameEnabled := Rec."Document No" = '';
     end;
 
 
@@ -490,4 +495,5 @@ pageextension 50092 "E3 Payment Journal Ext" extends "Payment Journal"
         ChequeFieldsEditable: Boolean;
         VendorDebitBalanceLCY: Decimal;
         VendorCreditBalanceLCY: Decimal;
+        BeneficiaryNameEnabled: Boolean;
 }
