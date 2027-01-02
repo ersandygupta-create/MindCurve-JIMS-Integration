@@ -382,4 +382,17 @@ codeunit 50052 "E3 Sale Invoice Cons. Mgmt."
         SalesInvoiceHeader.IsSent := NewIsSent;
         SalesInvoiceHeader.Modify();
     end;
+
+    procedure UpdateSync(DocumentNo: Code[20]; NewSync: Boolean)
+    var
+        SalesInvoiceHeader: Record "Sales Invoice Header";
+    begin
+        SalesInvoiceHeader.LockTable();
+        SalesInvoiceHeader.Get(DocumentNo);
+        if SalesInvoiceHeader.Sync = NewSync then
+            exit;
+
+        SalesInvoiceHeader.Sync := NewSync;
+        SalesInvoiceHeader.Modify();
+    end;
 }
